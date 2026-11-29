@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, MapPin, Building2, Calendar, FileText, ImageIcon, Type, Clock, Globe, Landmark, Download, ExternalLink, Mail, Phone, ChevronLeft, ChevronRight, X, ZoomIn, Eye, MessageCircle, Copy, Check, ShieldAlert, ChevronDown, AlertCircle } from 'lucide-react';
 import { supabase, parseRegisteredPostData, isGazetteJob, getDirectApplyUrl, isDualApplyJob, type Job } from '../lib/supabase';
 import { extractJobIdentifier, getJobPath, isUuid } from '../lib/slugUtils';
+import { renderFormattedContent } from '../lib/richTextFormatter';
 import SaveJobButton from '../components/SaveJobButton';
 import ShareButtons from '../components/ShareButtons';
 import { useAuth } from '../context/AuthContext';
@@ -69,146 +70,8 @@ export default function JobDetail() {
     }
   };
 
-  const renderFormattedInlineText = (textStr: string) => {
-    if (!textStr) return null;
-    const parts = textStr.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
-    return parts.map((part, idx) => {
-      if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
-        const content = part.slice(2, -2).trim();
-        if (!content) return null;
-        return (
-          <strong key={idx} className="font-bold text-slate-900 dark:text-white">
-            {content}
-          </strong>
-        );
-      }
-      if (part.startsWith('*') && part.endsWith('*') && part.length >= 2) {
-        const content = part.slice(1, -1).trim();
-        if (!content) return null;
-        return (
-          <em key={idx} className="italic text-slate-800 dark:text-slate-200">
-            {content}
-          </em>
-        );
-      }
-      // Completely strip any stray raw asterisks (* or **) so they never display as text
-      const sanitized = part.replace(/\*/g, '');
-      return sanitized;
-    });
-  };
-
-  const formatContent = (text: string | null | undefined, forceBullets: boolean = false) => {
-    if (!text) return null;
-
-    // Helper to identify connector words that should NEVER have a bullet icon
-    const isConnectorLine = (str: string) => {
-      const clean = str.replace(/^[-*•\(\)]+|\s+|[\(\)]+/g, '').toLowerCase();
-      return (
-        clean === 'සහ' ||
-        clean === 'හෝ' ||
-        clean === 'සහ/හෝ' ||
-        clean === 'නැතහොත්' ||
-        clean === 'or' ||
-        clean === 'and' ||
-        clean === 'and/or'
-      );
-    };
-
-    return text.split('\n').filter(line => line.trim() !== '').map((line, i) => {
-      const trimmed = line.trim();
-
-      // 0. Detect Markdown Subheadings (e.g. "### ...", "## ...", "# ...")
-      if (trimmed.startsWith('### ') || trimmed.startsWith('## ') || trimmed.startsWith('# ')) {
-        const headingText = trimmed.replace(/^#+\s*/, '');
-        return (
-          <h4 key={i} className="text-base font-bold text-blue-950 dark:text-blue-200 mt-5 mb-2 flex items-center gap-2 border-b border-blue-100 dark:border-slate-800 pb-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-400 shrink-0"></span>
-            {renderFormattedInlineText(headingText)}
-          </h4>
-        );
-      }
-
-      // 0.1 Detect Full Bold Title Lines (e.g. "**සුදුසුකම් (Requirements):**", "**I. අධ්‍යාපන සුදුසුකම්**")
-      if (trimmed.startsWith('**') && trimmed.endsWith('**') && trimmed.length > 4) {
-        const titleContent = trimmed.slice(2, -2).trim();
-        return (
-          <h4 key={i} className="text-base font-bold text-slate-900 dark:text-white mt-5 mb-2.5 flex items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-400 shrink-0"></span>
-            <span>{renderFormattedInlineText(titleContent)}</span>
-          </h4>
-        );
-      }
-
-      // 1. Detect Connector Words ("සහ", "හෝ", "නැතහොත්")
-      if (isConnectorLine(trimmed)) {
-        return (
-          <div key={i} className="flex gap-2.5 items-start my-2">
-            <span className="text-blue-500 dark:text-blue-400 font-bold shrink-0 mt-1 text-xs opacity-0 select-none">🔹</span>
-            <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
-              {renderFormattedInlineText(trimmed)}
-            </span>
-          </div>
-        );
-      }
-
-      // 2. Detect Numbered Items & Roman Numerals (e.g. "1.", "1)", "(01)", "I.", "II.")
-      const numberMatch = trimmed.match(/^(\(?([0-9]{1,2}|[IVXLCDM]{1,4})\)?[\.\)]\s*)(.+)/i);
-      if (numberMatch) {
-        const numLabel = numberMatch[1].trim();
-        const restText = numberMatch[3];
-        return (
-          <div key={i} className="flex gap-2.5 items-start mt-3 bg-blue-50/40 dark:bg-slate-800/40 p-3 rounded-xl border border-blue-100/60 dark:border-slate-800">
-            <span className="shrink-0 px-2.5 py-0.5 text-xs font-bold bg-blue-600 text-white rounded-md mt-0.5 shadow-xs">
-              {numLabel}
-            </span>
-            <span className="leading-relaxed text-slate-800 dark:text-slate-200 font-bold">
-              {renderFormattedInlineText(restText)}
-            </span>
-          </div>
-        );
-      }
-
-      // 3. Detect Key-Value Pairs (e.g. "තනතුර: ...", "පුරප්පාඩු සංඛ්‍යාව: ...")
-      let cleanLineForColon = trimmed;
-      if (cleanLineForColon.startsWith('**') && cleanLineForColon.endsWith('**') && cleanLineForColon.length > 4) {
-        cleanLineForColon = cleanLineForColon.slice(2, -2).trim();
-      }
-
-      const colonMatch = cleanLineForColon.match(/^([^:]+:\s*)(.*)/);
-      const isExplicitBullet = trimmed.startsWith('-') || trimmed.startsWith('*') || trimmed.startsWith('•');
-
-      if (colonMatch && !trimmed.startsWith('http') && !trimmed.startsWith('https')) {
-        const keyPart = colonMatch[1];
-        const valPart = colonMatch[2];
-        return (
-          <div key={i} className="flex gap-2.5 items-start mt-2.5">
-            <span className="text-blue-600 dark:text-blue-400 font-bold shrink-0 mt-1 text-sm">🔹</span>
-            <div className="leading-relaxed">
-              <strong className="text-slate-900 dark:text-white font-bold">{renderFormattedInlineText(keyPart)}</strong>
-              {valPart && valPart.trim() && <span className="text-slate-700 dark:text-slate-300 ml-1">{renderFormattedInlineText(valPart)}</span>}
-            </div>
-          </div>
-        );
-      }
-
-      // 4. Detect Bullet Items
-      if (isExplicitBullet || forceBullets) {
-        const cleaned = trimmed.replace(/^[-*•]\s*/, '');
-        return (
-          <div key={i} className="flex gap-2.5 items-start mt-2.5">
-            <span className="text-blue-500 dark:text-blue-400 font-bold shrink-0 mt-1 text-xs">🔹</span>
-            <span className="leading-relaxed text-slate-700 dark:text-slate-300">{renderFormattedInlineText(cleaned)}</span>
-          </div>
-        );
-      }
-
-      // 5. Standard Paragraph
-      return (
-        <div key={i} className={i > 0 ? "mt-3 leading-relaxed text-slate-700 dark:text-slate-300" : "leading-relaxed text-slate-700 dark:text-slate-300"}>
-          {renderFormattedInlineText(line)}
-        </div>
-      );
-    });
+  const formatContent = (text: string | null | undefined) => {
+    return renderFormattedContent(text);
   };
 
   useEffect(() => {
@@ -777,7 +640,7 @@ export default function JobDetail() {
               {job.requirements && (
                 <div className="mb-6">
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-3">Requirements</h2>
-                  <div className="text-slate-600 dark:text-slate-300">{formatContent(job.requirements, true)}</div>
+                  <div className="text-slate-600 dark:text-slate-300">{formatContent(job.requirements)}</div>
                 </div>
               )}
               {/* Official PDF attachment */}
@@ -991,7 +854,7 @@ export default function JobDetail() {
               {job.requirements && (
                 <div>
                   <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Requirements</h2>
-                  <div className="text-slate-600 dark:text-slate-300">{formatContent(job.requirements, true)}</div>
+                  <div className="text-slate-600 dark:text-slate-300">{formatContent(job.requirements)}</div>
                 </div>
               )}
             </div>
@@ -1052,7 +915,7 @@ export default function JobDetail() {
               {job.requirements && (
                 <div className="mt-6">
                   <h2 className="text-lg font-bold text-slate-900 mb-2">Requirements</h2>
-                  <div className="text-slate-600">{formatContent(job.requirements, true)}</div>
+                  <div className="text-slate-600">{formatContent(job.requirements)}</div>
                 </div>
               )}
             </div>

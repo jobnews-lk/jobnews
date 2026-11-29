@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { Type, ImageIcon, FileText, CheckCircle2, Clock, AlertCircle, Plus, X, Trash2, Bold, Italic, List, ListOrdered, Heading, Link as LinkIcon } from 'lucide-react';
+import { Type, ImageIcon, FileText, CheckCircle2, Clock, AlertCircle, Plus, X, Trash2, Bold, Italic, List, ListOrdered, Heading, Link as LinkIcon, Underline, Palette, Sparkles } from 'lucide-react';
 import FileUpload from './FileUpload';
 import { supabase, getLocalDateString, parseRegisteredPostData, formatRegisteredPostApplyUrl, getDirectApplyUrl, type Country, type Category, type Job } from '../lib/supabase';
 import { generateJobSlug, slugify, sanitizeCustomSlug } from '../lib/slugUtils';
 import { STATE_SECTORS, STATE_INSTITUTIONS, CORPORATE_COMPANIES, type StateInstitution } from '../data/institutionsData';
+import { formatGeminiText } from '../lib/richTextFormatter';
 
 interface AdminJobFormProps {
   job?: Job | null;
@@ -51,14 +52,35 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
 
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const requirementsRef = useRef<HTMLTextAreaElement>(null);
+  const [showDescColorPicker, setShowDescColorPicker] = useState(false);
+  const [showReqColorPicker, setShowReqColorPicker] = useState(false);
+
+  const COLOR_OPTIONS: { id: 'red' | 'blue' | 'green' | 'amber' | 'purple' | 'mark'; label: string; dotClass: string }[] = [
+    { id: 'red', label: 'Red (රතු)', dotClass: 'bg-rose-500' },
+    { id: 'blue', label: 'Blue (නිල්)', dotClass: 'bg-blue-500' },
+    { id: 'green', label: 'Green (කොළ)', dotClass: 'bg-emerald-500' },
+    { id: 'amber', label: 'Amber (තැඹිලි)', dotClass: 'bg-amber-500' },
+    { id: 'purple', label: 'Purple (දම්)', dotClass: 'bg-purple-500' },
+    { id: 'mark', label: 'Highlight (කහ)', dotClass: 'bg-amber-300 border border-amber-600' },
+  ];
 
   const applyTextFormat = (
     textarea: HTMLTextAreaElement | null,
     text: string,
     setText: (val: string) => void,
-    action: 'bold' | 'italic' | 'bullet' | 'number' | 'heading'
+    action: 'bold' | 'italic' | 'underline' | 'bullet' | 'number' | 'heading' | 'geminiFormat' | 'color',
+    colorParam?: 'red' | 'blue' | 'green' | 'amber' | 'purple' | 'mark'
   ) => {
     if (!textarea) return;
+
+    if (action === 'geminiFormat') {
+      const formatted = formatGeminiText(text);
+      setText(formatted);
+      setTimeout(() => {
+        textarea.focus();
+      }, 0);
+      return;
+    }
 
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
@@ -168,6 +190,27 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
         newStart = start + 1;
         newEnd = start + replacement.length - 1;
       }
+    } else if (action === 'underline') {
+      if (selectedText) {
+        replacement = `<u>${selectedText}</u>`;
+        newEnd = start + replacement.length;
+      } else {
+        replacement = '<u>යටින් ඉරක්</u>';
+        newStart = start + 3;
+        newEnd = start + replacement.length - 4;
+      }
+    } else if (action === 'color' && colorParam) {
+      const openTag = `<${colorParam}>`;
+      const closeTag = `</${colorParam}>`;
+      if (selectedText) {
+        replacement = `${openTag}${selectedText}${closeTag}`;
+        newEnd = start + replacement.length;
+      } else {
+        const placeholder = colorParam === 'mark' ? 'Highlight කළ අකුරු' : 'පාට කළ අකුරු';
+        replacement = `${openTag}${placeholder}${closeTag}`;
+        newStart = start + openTag.length;
+        newEnd = start + replacement.length - closeTag.length;
+      }
     } else if (action === 'heading') {
       if (selectedText) {
         replacement = `### ${selectedText}`;
@@ -214,6 +257,40 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
       textarea.setSelectionRange(newStart, newEnd);
       textarea.scrollTop = scrollTop;
     }, 0);
+  };
+
+  const handleSmartPaste = (
+    e: React.ClipboardEvent<HTMLTextAreaElement>,
+    text: string,
+    setText: (val: string) => void
+  ) => {
+    const pasted = e.clipboardData.getData('text');
+    if (!pasted) return;
+
+    // Check if pasted content is multi-line with list markers or headings
+    const hasMultipleLines = pasted.includes('\n');
+    const hasGeminiMarkers =
+      /(^|\n)\s*([*•\-o]|\d+[\.\)])\s+/m.test(pasted) ||
+      /(^|\n)\s*(key\s+responsibilities|responsibilities|duties|requirements|qualifications):?/i.test(pasted);
+
+    if (hasMultipleLines && hasGeminiMarkers) {
+      e.preventDefault();
+      const textarea = e.currentTarget;
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const formatted = formatGeminiText(pasted);
+
+      const before = text.substring(0, start);
+      const after = text.substring(end);
+      const updated = before + formatted + after;
+      setText(updated);
+
+      setTimeout(() => {
+        textarea.focus();
+        const newPos = start + formatted.length;
+        textarea.setSelectionRange(newPos, newPos);
+      }, 0);
+    }
   };
   const [closingDate, setClosingDate] = useState(job?.closing_date || '');
   const [postedDate, setPostedDate] = useState(job?.posted_date || getLocalDateString());
@@ -1322,7 +1399,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="block text-sm font-semibold text-slate-900 dark:text-white">Description *</label>
           {/* Dedicated Description Formatting Toolbar */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
+          <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
             <button
               type="button"
               title="Bullet List (ලක්ෂ්‍ය)"
@@ -1365,6 +1442,16 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
             </button>
             <button
               type="button"
+              title="Underline Text (යටින් ඉරක්)"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => applyTextFormat(descriptionRef.current, description, setDescription, 'underline')}
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium underline text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600 rounded border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs"
+            >
+              <Underline className="w-3.5 h-3.5 text-blue-600" />
+              <span>U</span>
+            </button>
+            <button
+              type="button"
               title="Subheading (මාතෘකාව)"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => applyTextFormat(descriptionRef.current, description, setDescription, 'heading')}
@@ -1373,14 +1460,75 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
               <Heading className="w-3.5 h-3.5 text-blue-600" />
               <span>Heading</span>
             </button>
+
+            {/* Color Palette Popover */}
+            <div className="relative">
+              <button
+                type="button"
+                title="Text Color & Highlight (පාට කිරීම)"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setShowDescColorPicker(!showDescColorPicker);
+                  setShowReqColorPicker(false);
+                }}
+                className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border transition-colors shadow-2xs ${
+                  showDescColorPicker
+                    ? 'bg-blue-100 text-blue-700 border-blue-400 dark:bg-blue-900 dark:text-blue-200'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Palette className="w-3.5 h-3.5 text-blue-600" />
+                <span>Color</span>
+              </button>
+              {showDescColorPicker && (
+                <div className="absolute right-0 top-full mt-1.5 z-30 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-2 min-w-[170px] space-y-1">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-0.5">
+                    Select Color
+                  </div>
+                  {COLOR_OPTIONS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        applyTextFormat(descriptionRef.current, description, setDescription, 'color', c.id);
+                        setShowDescColorPicker(false);
+                      }}
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-left rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors"
+                    >
+                      <span className={`w-3.5 h-3.5 rounded-full shrink-0 ${c.dotClass}`} />
+                      <span className="font-medium">{c.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Smart Gemini Auto Format */}
+            <button
+              type="button"
+              title="Gemini Smart Format (ස්වයංක්‍රීයව Gemini bullets & spaces සැකසීම)"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => applyTextFormat(descriptionRef.current, description, setDescription, 'geminiFormat')}
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/60 rounded border border-purple-200 dark:border-purple-800/80 transition-colors shadow-2xs"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+              <span>✨ Auto Format</span>
+            </button>
           </div>
         </div>
         <textarea
           ref={descriptionRef}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          onPaste={(e) => handleSmartPaste(e, description, setDescription)}
+          onFocus={() => {
+            setShowDescColorPicker(false);
+            setShowReqColorPicker(false);
+          }}
           required
           rows={5}
+          placeholder="Enter job description or paste directly from Gemini..."
           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y text-sm font-medium leading-relaxed"
         />
       </div>
@@ -1390,7 +1538,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="block text-sm font-semibold text-slate-900 dark:text-white">Requirements (සුදුසුකම්)</label>
           {/* Dedicated Requirements Formatting Toolbar */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
+          <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
             <button
               type="button"
               title="Bullet List (ලක්ෂ්‍ය)"
@@ -1433,6 +1581,16 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
             </button>
             <button
               type="button"
+              title="Underline Text (යටින් ඉරක්)"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => applyTextFormat(requirementsRef.current, requirements, setRequirements, 'underline')}
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium underline text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-600 rounded border border-slate-200 dark:border-slate-700 transition-colors shadow-2xs"
+            >
+              <Underline className="w-3.5 h-3.5 text-blue-600" />
+              <span>U</span>
+            </button>
+            <button
+              type="button"
               title="Subheading (මාතෘකාව)"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => applyTextFormat(requirementsRef.current, requirements, setRequirements, 'heading')}
@@ -1441,14 +1599,74 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
               <Heading className="w-3.5 h-3.5 text-blue-600" />
               <span>Heading</span>
             </button>
+
+            {/* Color Palette Popover */}
+            <div className="relative">
+              <button
+                type="button"
+                title="Text Color & Highlight (පාට කිරීම)"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setShowReqColorPicker(!showReqColorPicker);
+                  setShowDescColorPicker(false);
+                }}
+                className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded border transition-colors shadow-2xs ${
+                  showReqColorPicker
+                    ? 'bg-blue-100 text-blue-700 border-blue-400 dark:bg-blue-900 dark:text-blue-200'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-slate-800'
+                }`}
+              >
+                <Palette className="w-3.5 h-3.5 text-blue-600" />
+                <span>Color</span>
+              </button>
+              {showReqColorPicker && (
+                <div className="absolute right-0 top-full mt-1.5 z-30 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 p-2 min-w-[170px] space-y-1">
+                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-0.5">
+                    Select Color
+                  </div>
+                  {COLOR_OPTIONS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        applyTextFormat(requirementsRef.current, requirements, setRequirements, 'color', c.id);
+                        setShowReqColorPicker(false);
+                      }}
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-left rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors"
+                    >
+                      <span className={`w-3.5 h-3.5 rounded-full shrink-0 ${c.dotClass}`} />
+                      <span className="font-medium">{c.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Smart Gemini Auto Format */}
+            <button
+              type="button"
+              title="Gemini Smart Format (ස්වයංක්‍රීයව Gemini bullets & spaces සැකසීම)"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => applyTextFormat(requirementsRef.current, requirements, setRequirements, 'geminiFormat')}
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/60 rounded border border-purple-200 dark:border-purple-800/80 transition-colors shadow-2xs"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+              <span>✨ Auto Format</span>
+            </button>
           </div>
         </div>
         <textarea
           ref={requirementsRef}
           value={requirements}
           onChange={(e) => setRequirements(e.target.value)}
+          onPaste={(e) => handleSmartPaste(e, requirements, setRequirements)}
+          onFocus={() => {
+            setShowDescColorPicker(false);
+            setShowReqColorPicker(false);
+          }}
           rows={4}
-          placeholder="List qualifications, experience, skills..."
+          placeholder="List qualifications, experience, skills or paste directly from Gemini..."
           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white bg-white dark:bg-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y text-sm font-medium leading-relaxed"
         />
       </div>
