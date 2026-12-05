@@ -55,7 +55,7 @@ export default function PrivacyPolicy() {
                 Google, as a third-party vendor, uses cookies to serve ads on JobNews.
               </li>
               <li>
-                Google's use of the **DoubleClick DART cookie** enables it and its partners to serve ads to our users based on their visit to JobNews and/or other websites on the Internet.
+                Google's use of the <strong>DoubleClick DART cookie</strong> enables it and its partners to serve ads to our users based on their visit to JobNews and/or other websites on the Internet.
               </li>
               <li>
                 Users may opt out of the use of the DART cookie by visiting the Google Ad and Content Network Privacy Policy at the following URL: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline font-semibold">https://policies.google.com/technologies/ads</a>.

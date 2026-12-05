@@ -75,7 +75,7 @@ export default function Terms() {
           <section>
             <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-3">4. External Links & Third-Party Websites</h2>
             <p>
-              Our job notices often contain hyperlinks to third-party portals (`apply_url`), government recruitment websites, or official PDF downloads hosted on external servers. JobNews does not exercise control over these external websites and is not responsible for their availability, security, or privacy practices. Accessing external links is done at your own risk.
+              Our job notices often contain hyperlinks to third-party official application portals, government recruitment websites, or official PDF downloads hosted on external servers. JobNews does not exercise control over these external websites and is not responsible for their availability, security, or privacy practices. Accessing external links is done at your own risk.
             </p>
           </section>
 

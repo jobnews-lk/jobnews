@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, MapPin, FolderOpen, ArrowRight, FileText, Landmark, Plane, Briefcase, TrendingUp, Loader2, ChevronDown } from 'lucide-react';
+import { Search, MapPin, FolderOpen, ArrowRight, FileText, Landmark, Plane, Briefcase, TrendingUp, Loader2, ChevronDown, BookOpen, ShieldCheck, FileCheck, HelpCircle } from 'lucide-react';
 import { supabase, type Job, type Country, type Category } from '../lib/supabase';
 import { getCachedCategories, getCachedCountries, fetchFreshCategories, fetchFreshCountries } from '../lib/categoriesService';
 import LatestJobFeed from '../components/LatestJobFeed';
@@ -545,6 +545,142 @@ export default function Home() {
         ) : (
           <LatestJobFeed jobs={latestJobs} />
         )}
+      </section>
+
+      {/* Career Resources, Application Guides & FAQ Section (High-Value Editorial Content) */}
+      <section className="bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800 py-14 px-4 transition-colors">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-bold uppercase tracking-wider border border-blue-200/60 dark:border-blue-800/60 mb-2">
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Career Resources & Guides</span>
+              </span>
+              <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                How to Apply & Succeed in Your Job Search
+              </h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+                Official tips for Sri Lanka Government Gazette applications, ATS-friendly CVs, and safe overseas recruitment verification.
+              </p>
+            </div>
+            <Link
+              to="/career-guides"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 text-sm font-bold rounded-xl border border-blue-200 dark:border-blue-800 transition-colors shrink-0"
+            >
+              <span>Read All 6 Career Guides</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <Link
+              to="/career-guides#government-gazette-guide"
+              className="group bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
+                  <Landmark className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-slate-900 dark:text-white text-lg mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  Government Gazette Application Guide
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                  Learn how to prepare A4 specimen forms, certify copies properly, label envelopes, and submit Registered Post or online examination applications before closing dates.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+                <span>Read Gazette Checklist</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </span>
+            </Link>
+
+            <Link
+              to="/career-guides#ats-cv-writing-guide"
+              className="group bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4">
+                  <FileCheck className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-slate-900 dark:text-white text-lg mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  ATS-Friendly CV Writing Tips
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                  Understand what local corporates and international hospitality groups look for in your resume, how to highlight measurable results, and export clean PDFs.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+                <span>Read CV Guide</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </span>
+            </Link>
+
+            <Link
+              to="/career-guides#overseas-job-verification"
+              className="group bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-slate-900 dark:text-white text-lg mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  Safe Overseas Job Verification
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                  Protect yourself from fake agencies: verify SLBFE licenses, apply directly on official hotel &amp; corporate portals, and prepare under-1 MB Police Clearance PDFs.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400">
+                <span>Read Safety Guide</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              </span>
+            </Link>
+          </div>
+
+          {/* Frequently Asked Questions */}
+          <div className="bg-slate-50 dark:bg-slate-950/70 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
+            <div className="flex items-center gap-2.5 mb-5">
+              <HelpCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+                Frequently Asked Questions (නිතර අසන ප්‍රශ්න)
+              </h3>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+              <div>
+                <h4 className="font-bold text-slate-900 dark:text-white mb-1.5">
+                  Is JobNews.lk free for job seekers?
+                </h4>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Yes, browsing all Government Gazette notices, Private Sector openings, Overseas vacancies, and using our Smart CV Builder is 100% free. JobNews.lk never charges registration fees or commissions.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-bold text-slate-900 dark:text-white mb-1.5">
+                  How do I apply for vacancies listed on JobNews.lk?
+                </h4>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Every job listing provides direct official instructions—either the employer&apos;s official application portal link, HR email address, contact number, or the exact Registered Post mailing address from the official Gazette.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-bold text-slate-900 dark:text-white mb-1.5">
+                  Are Government Gazette notices verified?
+                </h4>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  We source public sector announcements from official Sri Lanka Government Gazettes, ministry portals, and state institutional notices, and include direct official PDF documents whenever available for independent verification.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-bold text-slate-900 dark:text-white mb-1.5">
+                  Can I apply directly to overseas employers without an agency?
+                </h4>
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Many international hotel groups and multinational companies featured on JobNews.lk offer direct online recruitment portals. When applying through a local Sri Lankan agency, always verify its active SLBFE license first.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );

@@ -60,6 +60,8 @@ export default function Footer() {
               <Link to="/government-jobs" className="text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1">Government Jobs</Link>
               <Link to="/private-jobs" className="text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1">Private Sector Jobs</Link>
               <Link to="/overseas-jobs" className="text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1">Overseas Jobs</Link>
+              <Link to="/career-guides" className="text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1">Career Guides</Link>
+              <Link to="/create-cv" className="text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1">Smart CV Builder</Link>
               <Link to="/about" className="text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1">About Us</Link>
               <Link to="/contact" className="text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-1">Contact Support</Link>
             </div>

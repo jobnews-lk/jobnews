@@ -173,6 +173,7 @@ export default function Navbar() {
             <Link to="/government-jobs" className={navLinkClass('/government-jobs')}>Government Jobs</Link>
             <Link to="/private-jobs" className={navLinkClass('/private-jobs')}>Private Sector</Link>
             <Link to="/overseas-jobs" className={navLinkClass('/overseas-jobs')}>Overseas Jobs</Link>
+            <Link to="/career-guides" className={navLinkClass('/career-guides')}>Career Guides</Link>
             <Link 
               to="/create-cv" 
               className="px-4 py-2.5 bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-700 text-white font-black text-xs rounded-xl shadow-lg shadow-indigo-600/30 border border-indigo-400/30 flex items-center justify-center gap-2 tracking-wide"

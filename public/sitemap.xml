@@ -2,72 +2,150 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.jobnews.lk/</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://www.jobnews.lk/jobs</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.jobnews.lk/government-jobs</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.jobnews.lk/private-jobs</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.jobnews.lk/overseas-jobs</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.jobnews.lk/create-cv</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.jobnews.lk/career-guides</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.jobnews.lk/about</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.jobnews.lk/contact</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://www.jobnews.lk/privacy-policy</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://www.jobnews.lk/terms</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/minor-hotels-oaks-north-ryde-suites-cleaner-housekeeper-casual</loc>
-    <lastmod>2026-11-25</lastmod>
+    <loc>https://www.jobnews.lk/jobs/four-seasons-hotel-miami-receiving-clerk</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/four-seasons-resort-langkawi-people-culture-p-c-manager</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/crowne-plaza-atlanta-perimeter-at-ravinia-ihg-hotels-resorts-security-officer</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/avani-queenstown-hotel-minor-hotels-maintenance-officer</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/anantara-angkor-resort-anantara-hotels-resorts-aircon-technician</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/intercontinental-hotels-resorts-ic-toronto-centre-yyztc-full-time-director-of</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/la-suite-dubai-hotel-apartment-nh-collection-hotels-resorts-multi-skilled</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/dukes-the-palm-dubai-hotel-colbert-collection-minor-hotels-commis-2</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/intercontinental-hotels-group-ic-san-antonio-riverwalk-deco-bartender-part-time</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/intercontinental-ic-san-antonio-riverwalk-restaurant-server-part-time</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/intercontinental-miami-intercontinental-hotels-resorts-ole-f-b-attendant-full</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/anantara-hotels-resorts-anantara-riverside-bangkok-resort-avani-riverside</loc>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.jobnews.lk/jobs/anantara-hotels-resorts-anantara-downtown-dubai-spa-manager</loc>
+    <lastmod>2026-11-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/minor-hotels-oaks-north-ryde-suites-cleaner-housekeeper-casual</loc>
     <lastmod>2026-11-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -85,7 +163,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/qasr-al-sarab-desert-resort-by-anantara-minor-hotels-duty-manager</loc>
+    <loc>https://www.jobnews.lk/jobs/avani-fares-maldives-resort-minor-hotels-villa-host</loc>
     <lastmod>2026-11-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -97,7 +175,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/avani-fares-maldives-resort-minor-hotels-villa-host</loc>
+    <loc>https://www.jobnews.lk/jobs/qasr-al-sarab-desert-resort-by-anantara-minor-hotels-duty-manager</loc>
     <lastmod>2026-11-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -127,7 +205,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/job-vacancy</loc>
+    <loc>https://www.jobnews.lk/jobs/department-of-valuation-iii</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -139,7 +217,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/department-of-valuation-iii</loc>
+    <loc>https://www.jobnews.lk/jobs/job-vacancy</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -181,6 +259,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.jobnews.lk/jobs/9bbb746a-c3aa-40b4-8409-80cb6caa72d4</loc>
+    <lastmod>2026-10-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/43c360d3-7d1f-4f36-9f12-86be7d089331</loc>
+    <lastmod>2026-10-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.jobnews.lk/jobs/4ffcc7a6-0716-48cd-a956-bf3a5811c031</loc>
     <lastmod>2026-10-19</lastmod>
     <changefreq>weekly</changefreq>
@@ -193,26 +283,8 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/9bbb746a-c3aa-40b4-8409-80cb6caa72d4</loc>
-    <lastmod>2026-10-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://www.jobnews.lk/jobs/517415d7-a49f-4df2-a33b-d2f539a8b2e8</loc>
     <lastmod>2026-10-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.jobnews.lk/jobs/43c360d3-7d1f-4f36-9f12-86be7d089331</loc>
-    <lastmod>2026-10-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.jobnews.lk/jobs/48c49828-d23c-48a0-b0b6-9cf9393443fd</loc>
-    <lastmod>2026-10-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -224,6 +296,12 @@
   </url>
   <url>
     <loc>https://www.jobnews.lk/jobs/dcca522e-8250-44de-96e2-0d07eabed346</loc>
+    <lastmod>2026-10-18</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/48c49828-d23c-48a0-b0b6-9cf9393443fd</loc>
     <lastmod>2026-10-18</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -265,32 +343,14 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/8dd8d845-ab2b-4c0c-b3e3-99a1dc1a0643</loc>
-    <lastmod>2026-10-06</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://www.jobnews.lk/jobs/df14ab0c-1869-47b1-a0aa-fe45421d8750</loc>
     <lastmod>2026-10-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/f88c8461-007a-43a9-a4d9-206ab061823e</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.jobnews.lk/jobs/f59989fa-d2a8-413e-91ef-5fdcc6c0411a</loc>
-    <lastmod>2026-10-03</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.jobnews.lk/jobs/d807d6f2-3d54-49de-bd3e-33c1a23a5793</loc>
-    <lastmod>2026-10-03</lastmod>
+    <loc>https://www.jobnews.lk/jobs/8dd8d845-ab2b-4c0c-b3e3-99a1dc1a0643</loc>
+    <lastmod>2026-10-06</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -313,13 +373,31 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.jobnews.lk/jobs/f88c8461-007a-43a9-a4d9-206ab061823e</loc>
+    <lastmod>2026-10-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/f59989fa-d2a8-413e-91ef-5fdcc6c0411a</loc>
+    <lastmod>2026-10-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/d807d6f2-3d54-49de-bd3e-33c1a23a5793</loc>
+    <lastmod>2026-10-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.jobnews.lk/jobs/47d1fb22-1384-4d51-ae89-17a3652bacc9</loc>
     <lastmod>2026-10-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/ded26237-cb39-4c07-a4e1-8c334fb6eb3a</loc>
+    <loc>https://www.jobnews.lk/jobs/13b91342-590d-49db-907a-1f5a535ef1ed</loc>
     <lastmod>2026-09-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -331,7 +409,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/13b91342-590d-49db-907a-1f5a535ef1ed</loc>
+    <loc>https://www.jobnews.lk/jobs/ded26237-cb39-4c07-a4e1-8c334fb6eb3a</loc>
     <lastmod>2026-09-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -343,19 +421,19 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/efa50a24-0425-421e-9364-f906e1ca808f</loc>
-    <lastmod>2026-09-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.jobnews.lk/jobs/84ad6249-d387-49c5-9efa-58960bccd4c4</loc>
-    <lastmod>2026-09-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://www.jobnews.lk/jobs/f10c0e5a-6a85-49a7-9803-a8bbfbe09ace</loc>
+    <lastmod>2026-09-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/71391e7f-869c-4a4e-a403-46f94508673c</loc>
+    <lastmod>2026-09-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/efa50a24-0425-421e-9364-f906e1ca808f</loc>
     <lastmod>2026-09-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -367,7 +445,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/71391e7f-869c-4a4e-a403-46f94508673c</loc>
+    <loc>https://www.jobnews.lk/jobs/84ad6249-d387-49c5-9efa-58960bccd4c4</loc>
     <lastmod>2026-09-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -391,7 +469,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/a82f6eed-f26e-4ed8-a3b1-7db257ac975e</loc>
+    <loc>https://www.jobnews.lk/jobs/3b719d15-f2de-4e4f-9a6d-6f46f91ffabc</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -409,7 +487,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/3b719d15-f2de-4e4f-9a6d-6f46f91ffabc</loc>
+    <loc>https://www.jobnews.lk/jobs/a82f6eed-f26e-4ed8-a3b1-7db257ac975e</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -457,13 +535,13 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/2974584d-d916-4cfc-9386-e2ae0678a49c</loc>
+    <loc>https://www.jobnews.lk/jobs/645883a2-8fd2-42cd-9721-7b626f1b7a11</loc>
     <lastmod>2026-09-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/645883a2-8fd2-42cd-9721-7b626f1b7a11</loc>
+    <loc>https://www.jobnews.lk/jobs/2974584d-d916-4cfc-9386-e2ae0678a49c</loc>
     <lastmod>2026-09-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -481,25 +559,25 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/72e1cb0e-7df2-454d-8bf7-0e6fc5b5d2e2</loc>
-    <lastmod>2026-09-10</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://www.jobnews.lk/jobs/0c0b81d4-4375-4b5f-89fb-e0012a8bd8c2</loc>
     <lastmod>2026-09-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.jobnews.lk/jobs/79635df3-8231-4ad9-a9ee-11431d8f4269</loc>
-    <lastmod>2026-09-09</lastmod>
+    <loc>https://www.jobnews.lk/jobs/72e1cb0e-7df2-454d-8bf7-0e6fc5b5d2e2</loc>
+    <lastmod>2026-09-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.jobnews.lk/jobs/ab200011-49e8-42e1-be73-8626252a98ee</loc>
+    <lastmod>2026-09-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/79635df3-8231-4ad9-a9ee-11431d8f4269</loc>
     <lastmod>2026-09-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -517,6 +595,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.jobnews.lk/jobs/b6785957-618c-42f8-ab19-d893f2c9783c</loc>
+    <lastmod>2026-08-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.jobnews.lk/jobs/e861ca80-4f96-4f04-8e7f-25f43a45260a</loc>
+    <lastmod>2026-08-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.jobnews.lk/jobs/9199c879-4c8e-4249-a0e6-d32cab8fa807</loc>
     <lastmod>2026-08-30</lastmod>
     <changefreq>weekly</changefreq>
@@ -530,18 +620,6 @@
   </url>
   <url>
     <loc>https://www.jobnews.lk/jobs/237b4591-0996-42d7-b8d9-0503c940e2c0</loc>
-    <lastmod>2026-08-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.jobnews.lk/jobs/b6785957-618c-42f8-ab19-d893f2c9783c</loc>
-    <lastmod>2026-08-30</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://www.jobnews.lk/jobs/e861ca80-4f96-4f04-8e7f-25f43a45260a</loc>
     <lastmod>2026-08-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

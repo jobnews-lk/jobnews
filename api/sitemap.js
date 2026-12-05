@@ -24,9 +24,12 @@ export default async function handler(req, res) {
       { url: 'https://www.jobnews.lk/private-jobs', priority: '0.9', changefreq: 'hourly' },
       { url: 'https://www.jobnews.lk/overseas-jobs', priority: '0.9', changefreq: 'hourly' },
       { url: 'https://www.jobnews.lk/create-cv', priority: '0.9', changefreq: 'daily' },
+      { url: 'https://www.jobnews.lk/career-guides', priority: '0.8', changefreq: 'weekly' },
       { url: 'https://www.jobnews.lk/jobs', priority: '0.9', changefreq: 'hourly' },
       { url: 'https://www.jobnews.lk/about', priority: '0.5', changefreq: 'monthly' },
-      { url: 'https://www.jobnews.lk/contact', priority: '0.5', changefreq: 'monthly' }
+      { url: 'https://www.jobnews.lk/contact', priority: '0.5', changefreq: 'monthly' },
+      { url: 'https://www.jobnews.lk/privacy-policy', priority: '0.5', changefreq: 'monthly' },
+      { url: 'https://www.jobnews.lk/terms', priority: '0.5', changefreq: 'monthly' }
     ];
 
     const todayIso = new Date().toISOString().split('T')[0];

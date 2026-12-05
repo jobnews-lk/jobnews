@@ -19,7 +19,7 @@ export default function About() {
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 md:p-9 mb-8 shadow-sm transition-colors">
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Our Story & Mission</h2>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
-            Founded in 2020 by <a href="https://www.linkedin.com/in/itcrathnadipahotelcolombo" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 font-bold hover:underline inline-flex items-center gap-1">H A Kusal Duminda <ExternalLink className="w-3 h-3 inline" /></a>, JobNews.lk was created with a clear vision: to modernize how Sri Lankans discover career opportunities. Finding genuine, up-to-date job announcements often involved scattered newspaper clippings, slow government portals, and unverified social media posts. **JobNews was built to solve this problem.**
+            Founded in 2020 by <a href="https://www.linkedin.com/in/itcrathnadipahotelcolombo" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 font-bold hover:underline inline-flex items-center gap-1">H A Kusal Duminda <ExternalLink className="w-3 h-3 inline" /></a>, JobNews.lk was created with a clear vision: to modernize how Sri Lankans discover career opportunities. Finding genuine, up-to-date job announcements often involved scattered newspaper clippings, slow government portals, and unverified social media posts. <strong>JobNews was built to solve this problem.</strong>
           </p>
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
             We curate, organize, and publish verified vacancy notices from across Sri Lanka and international markets into one clean, lightning-fast platform. Whether you are looking for a prestigious civil service appointment, a high-growth private sector career, or a rewarding foreign employment opportunity, JobNews delivers official, accurate information directly to your screen.
@@ -104,7 +104,7 @@ export default function About() {
               <div>
                 <h4 className="font-bold text-slate-900 dark:text-white text-sm mb-1">Direct Official Applications</h4>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  We provide direct links (`apply_url`) and official instructions so you apply directly through the employer without intermediaries.
+                  We provide direct application links and official instructions so you apply directly through the employer without intermediaries.
                 </p>
               </div>
             </div>

@@ -13,6 +13,7 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Terms from './pages/Terms';
+import CareerGuides from './pages/CareerGuides';
 import AdminLogin from './pages/AdminLogin';
 import AdminForgotPassword from './pages/AdminForgotPassword';
 import AdminResetPassword from './pages/AdminResetPassword';
@@ -28,36 +29,40 @@ import { initPwaInstallTracker } from './lib/pwaInstallTracker';
 import { NativePushPermissionModal } from './components/NativePushPermissionModal';
 
 function App() {
-  const [splashVisible, setSplashVisible] = useState(true);
+  // Only show full-screen splash overlay in installed standalone PWA mode so normal web browsers & search/AdSense crawlers see real content immediately
+  const [splashVisible, setSplashVisible] = useState(() => {
+    try {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as unknown as { standalone?: boolean }).standalone === true
+      );
+    } catch {
+      return false;
+    }
+  });
   const [splashFade, setSplashFade] = useState(false);
 
   useEffect(() => {
     // Initialize PWA install and standalone session tracker
     initPwaInstallTracker();
 
-    // Detect if running inside installed standalone PWA app
-    const isStandalone = 
-      window.matchMedia('(display-mode: standalone)').matches || 
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    if (!splashVisible) return;
 
     // In standalone mode, Android OS already showed the splash graphic during launch,
     // so we smoothly fade out right as React mounts for a single, seamless transition!
-    const fadeDelay = isStandalone ? 200 : 450;
-    const removeDelay = isStandalone ? 550 : 800;
-
     const fadeTimer = setTimeout(() => {
       setSplashFade(true);
-    }, fadeDelay);
+    }, 200);
 
     const removeTimer = setTimeout(() => {
       setSplashVisible(false);
-    }, removeDelay);
+    }, 550);
 
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(removeTimer);
     };
-  }, []);
+  }, [splashVisible]);
 
   return (
     <BrowserRouter>
@@ -101,6 +106,8 @@ function App() {
             <Route path="cv" element={<Navigate to="/create-cv" replace />} />
             <Route path="about" element={<About />} />
             <Route path="contact" element={<Contact />} />
+            <Route path="career-guides" element={<CareerGuides />} />
+            <Route path="guides" element={<Navigate to="/career-guides" replace />} />
             <Route path="privacy-policy" element={<PrivacyPolicy />} />
             <Route path="terms" element={<Terms />} />
             <Route path="admin/signup" element={<Navigate to="/admin/login" replace />} />
