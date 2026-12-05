@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Building2, Calendar, Clock, Globe, Landmark, Type, ExternalLink, Mail, Phone, MapPin as MapPinIcon, ChevronRight, Share2, Briefcase } from 'lucide-react';
 import { type Job, formatCleanCompany } from '../lib/supabase';
 import { getJobPath } from '../lib/slugUtils';
+import { stripFormattingToPlainText } from '../lib/richTextFormatter';
 import { Badge } from './NoticeBadge';
 import SaveJobButton from './SaveJobButton';
 
@@ -55,7 +56,7 @@ export default function TextNoticeCard({ job }: TextNoticeCardProps) {
         </div>
         {job.description && (
           <p className="text-xs md:text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3 mb-4 bg-slate-50 dark:bg-slate-800/40 p-2.5 rounded-lg border border-slate-100 dark:border-slate-800">
-            {job.description}
+            {stripFormattingToPlainText(job.description)}
           </p>
         )}
         <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">

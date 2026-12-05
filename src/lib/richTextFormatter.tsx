@@ -25,6 +25,20 @@ function stripFormattingForInspection(str: string): string {
 }
 
 /**
+ * Strips all inline formatting tags and markdown syntax for clean plain-text card previews and JSON-LD snippets.
+ */
+export function stripFormattingToPlainText(text: string | null | undefined): string {
+  if (!text) return '';
+  return text
+    .replace(TAG_ONLY_REGEX, '')
+    .replace(/^(\s*)#{1,3}\s+/gm, '$1')
+    .replace(/\*\*/g, '')
+    .replace(/\*/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
  * Removes leading markdown heading hashes (e.g. "### ") even if preceded by inline formatting tags
  * like "<blue>### Key Responsibilities:</blue>" -> "<blue>Key Responsibilities:</blue>".
  */

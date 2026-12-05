@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, Calendar, Clock, Globe, Landmark, FileText, X, Eye, Download, ExternalLink, ChevronRight, Mail, Phone, MapPin as MapPinIcon, Share2, Briefcase, Building2 } from 'lucide-react';
 import { type Job, formatCleanCompany } from '../lib/supabase';
 import { getJobPath } from '../lib/slugUtils';
+import { stripFormattingToPlainText } from '../lib/richTextFormatter';
 import { Badge } from './NoticeBadge';
 import SaveJobButton from './SaveJobButton';
 
@@ -87,7 +88,7 @@ export default function PdfNoticeCard({ job }: PdfNoticeCardProps) {
 
         {job.description && (
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2 mb-3 bg-slate-50 dark:bg-slate-800/40 p-2 rounded-lg border border-slate-100 dark:border-slate-800">
-            {job.description}
+            {stripFormattingToPlainText(job.description)}
           </p>
         )}
 

@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, MapPin, Building2, Calendar, FileText, ImageIcon, Type, Clock, Globe, Landmark, Download, ExternalLink, Mail, Phone, ChevronLeft, ChevronRight, X, ZoomIn, Eye, MessageCircle, Copy, Check, ShieldAlert, ChevronDown, AlertCircle } from 'lucide-react';
 import { supabase, parseRegisteredPostData, isGazetteJob, getDirectApplyUrl, isDualApplyJob, type Job } from '../lib/supabase';
 import { extractJobIdentifier, getJobPath, isUuid } from '../lib/slugUtils';
-import { renderFormattedContent } from '../lib/richTextFormatter';
+import { renderFormattedContent, stripFormattingToPlainText } from '../lib/richTextFormatter';
 import SaveJobButton from '../components/SaveJobButton';
 import ShareButtons from '../components/ShareButtons';
 import { useAuth } from '../context/AuthContext';
@@ -281,7 +281,7 @@ export default function JobDetail() {
     "@context": "https://schema.org/",
     "@type": "JobPosting",
     "title": job.title,
-    "description": job.description || `Official vacancy announcement for ${job.title} at ${job.company || 'JobNews.lk'}. Apply now via JobNews.lk.`,
+    "description": stripFormattingToPlainText(job.description) || `Official vacancy announcement for ${job.title} at ${job.company || 'JobNews.lk'}. Apply now via JobNews.lk.`,
     "identifier": {
       "@type": "PropertyValue",
       "name": job.company || "JobNews.lk",
@@ -460,8 +460,8 @@ export default function JobDetail() {
                   <FileText className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   Job Overview (තනතුර පිළිබඳ විස්තරය)
                 </h3>
-                <div className="text-slate-700 dark:text-slate-300 text-sm md:text-base leading-relaxed whitespace-pre-line bg-slate-50/70 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800">
-                  {job.description}
+                <div className="text-slate-700 dark:text-slate-300 text-sm md:text-base leading-relaxed bg-slate-50/70 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800">
+                  {formatContent(job.description)}
                 </div>
               </div>
             )}

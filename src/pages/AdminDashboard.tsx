@@ -17,6 +17,7 @@ import { triggerJobHunterBot } from '../lib/adminScraperTrigger';
 import { fetchPwaStats, type PwaStatsSummary } from '../lib/pwaInstallTracker';
 import { showJobAlertNotification } from '../lib/pushNotificationService';
 import { getFestiveMode, setFestiveMode, type FestiveMode } from '../lib/festiveTheme';
+import { renderFormattedContent } from '../lib/richTextFormatter';
 
 type FilterStatus = 'all' | 'published' | 'draft' | 'expired';
 type FilterSector = 'all' | 'government' | 'private' | 'overseas';
@@ -1674,15 +1675,15 @@ CREATE INDEX IF NOT EXISTS idx_push_subscriptions_endpoint ON push_subscriptions
             <div className="space-y-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
               <div>
                 <h4 className="font-bold text-slate-900 dark:text-white text-base mb-2">Job Description & Details</h4>
-                <div className="whitespace-pre-line bg-slate-50 dark:bg-slate-800/30 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-                  {previewJob.description}
+                <div className="bg-slate-50 dark:bg-slate-800/30 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                  {renderFormattedContent(previewJob.description)}
                 </div>
               </div>
               {previewJob.requirements && (
                 <div>
                   <h4 className="font-bold text-slate-900 dark:text-white text-base mb-2">Qualifications & Requirements</h4>
-                  <div className="whitespace-pre-line bg-slate-50 dark:bg-slate-800/30 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
-                    {previewJob.requirements}
+                  <div className="bg-slate-50 dark:bg-slate-800/30 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                    {renderFormattedContent(previewJob.requirements)}
                   </div>
                 </div>
               )}
