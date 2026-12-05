@@ -4,7 +4,7 @@ import FileUpload from './FileUpload';
 import { supabase, getLocalDateString, parseRegisteredPostData, formatRegisteredPostApplyUrl, getDirectApplyUrl, type Country, type Category, type Job } from '../lib/supabase';
 import { generateJobSlug, slugify, sanitizeCustomSlug } from '../lib/slugUtils';
 import { STATE_SECTORS, STATE_INSTITUTIONS, CORPORATE_COMPANIES, type StateInstitution } from '../data/institutionsData';
-import { formatGeminiText } from '../lib/richTextFormatter';
+import { formatGeminiText, convertClipboardHtmlToMarkdown, wrapLineWithInlineFormat } from '../lib/richTextFormatter';
 
 interface AdminJobFormProps {
   job?: Job | null;
@@ -54,6 +54,14 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
   const requirementsRef = useRef<HTMLTextAreaElement>(null);
   const [showDescColorPicker, setShowDescColorPicker] = useState(false);
   const [showReqColorPicker, setShowReqColorPicker] = useState(false);
+  const [formatNotice, setFormatNotice] = useState<'desc' | 'req' | null>(null);
+
+  const triggerFormatNotice = (target: 'desc' | 'req') => {
+    setFormatNotice(target);
+    setTimeout(() => {
+      setFormatNotice((prev) => (prev === target ? null : prev));
+    }, 2500);
+  };
 
   const COLOR_OPTIONS: { id: 'red' | 'blue' | 'green' | 'amber' | 'purple' | 'mark'; label: string; dotClass: string }[] = [
     { id: 'red', label: 'Red (රතු)', dotClass: 'bg-rose-500' },
@@ -64,18 +72,30 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
     { id: 'mark', label: 'Highlight (කහ)', dotClass: 'bg-amber-300 border border-amber-600' },
   ];
 
+  const applyInlineWrap = (selectedText: string, openTag: string, closeTag: string) => {
+    if (!selectedText.includes('\n')) {
+      return wrapLineWithInlineFormat(selectedText, openTag, closeTag);
+    }
+    return selectedText
+      .split('\n')
+      .map((line) => wrapLineWithInlineFormat(line, openTag, closeTag))
+      .join('\n');
+  };
+
   const applyTextFormat = (
     textarea: HTMLTextAreaElement | null,
     text: string,
     setText: (val: string) => void,
     action: 'bold' | 'italic' | 'underline' | 'bullet' | 'number' | 'heading' | 'geminiFormat' | 'color',
-    colorParam?: 'red' | 'blue' | 'green' | 'amber' | 'purple' | 'mark'
+    colorParam?: 'red' | 'blue' | 'green' | 'amber' | 'purple' | 'mark',
+    fieldKey?: 'desc' | 'req'
   ) => {
     if (!textarea) return;
 
     if (action === 'geminiFormat') {
       const formatted = formatGeminiText(text);
       setText(formatted);
+      if (fieldKey) triggerFormatNotice(fieldKey);
       setTimeout(() => {
         textarea.focus();
       }, 0);
@@ -95,7 +115,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
       if (selectedText) {
         replacement = selectedText
           .split('\n')
-          .map((line) => (line.trim().startsWith('•') ? line : `• ${line.replace(/^•\s*/, '')}`))
+          .map((line) => (!line.trim() || line.trim().startsWith('•') ? line : `• ${line.replace(/^•\s*/, '')}`))
           .join('\n');
         newEnd = start + replacement.length;
       } else {
@@ -136,7 +156,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
         let count = 1;
         replacement = selectedText
           .split('\n')
-          .map((line) => `${count++}. ${line.replace(/^\d+\.\s*/, '')}`)
+          .map((line) => (line.trim() ? `${count++}. ${line.replace(/^\d+\.\s*/, '')}` : line))
           .join('\n');
         newEnd = start + replacement.length;
       } else {
@@ -174,7 +194,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
       }
     } else if (action === 'bold') {
       if (selectedText) {
-        replacement = `**${selectedText}**`;
+        replacement = applyInlineWrap(selectedText, '**', '**');
         newEnd = start + replacement.length;
       } else {
         replacement = '**තද අකුරු**';
@@ -183,7 +203,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
       }
     } else if (action === 'italic') {
       if (selectedText) {
-        replacement = `*${selectedText}*`;
+        replacement = applyInlineWrap(selectedText, '*', '*');
         newEnd = start + replacement.length;
       } else {
         replacement = '*ඇල අකුරු*';
@@ -192,7 +212,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
       }
     } else if (action === 'underline') {
       if (selectedText) {
-        replacement = `<u>${selectedText}</u>`;
+        replacement = applyInlineWrap(selectedText, '<u>', '</u>');
         newEnd = start + replacement.length;
       } else {
         replacement = '<u>යටින් ඉරක්</u>';
@@ -203,7 +223,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
       const openTag = `<${colorParam}>`;
       const closeTag = `</${colorParam}>`;
       if (selectedText) {
-        replacement = `${openTag}${selectedText}${closeTag}`;
+        replacement = applyInlineWrap(selectedText, openTag, closeTag);
         newEnd = start + replacement.length;
       } else {
         const placeholder = colorParam === 'mark' ? 'Highlight කළ අකුරු' : 'පාට කළ අකුරු';
@@ -213,7 +233,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
       }
     } else if (action === 'heading') {
       if (selectedText) {
-        replacement = `### ${selectedText}`;
+        replacement = selectedText.trimStart().startsWith('### ') ? selectedText : `### ${selectedText}`;
         newEnd = start + replacement.length;
       } else {
         const lineStart = text.lastIndexOf('\n', start - 1) + 1;
@@ -262,32 +282,51 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
   const handleSmartPaste = (
     e: React.ClipboardEvent<HTMLTextAreaElement>,
     text: string,
-    setText: (val: string) => void
+    setText: (val: string) => void,
+    fieldKey: 'desc' | 'req'
   ) => {
-    const pasted = e.clipboardData.getData('text');
-    if (!pasted) return;
+    const html = e.clipboardData.getData('text/html');
+    const plain = e.clipboardData.getData('text/plain') || e.clipboardData.getData('text');
+    if (!plain && !html) return;
 
-    // Check if pasted content is multi-line with list markers or headings
-    const hasMultipleLines = pasted.includes('\n');
-    const hasGeminiMarkers =
-      /(^|\n)\s*([*•\-o]|\d+[\.\)])\s+/m.test(pasted) ||
-      /(^|\n)\s*(key\s+responsibilities|responsibilities|duties|requirements|qualifications):?/i.test(pasted);
+    let formatted: string | null = null;
 
-    if (hasMultipleLines && hasGeminiMarkers) {
+    // 1. Prefer HTML structure when pasted directly from Gemini / web / Docs (preserves <ul>/<ol>/<li>/<h3>)
+    if (html && /<(ul|ol|li|h[1-6])\b/i.test(html)) {
+      const mdFromHtml = convertClipboardHtmlToMarkdown(html);
+      if (mdFromHtml) {
+        formatted = formatGeminiText(mdFromHtml);
+      }
+    }
+
+    // 2. Fallback to plain-text Gemini/Markdown detection (e.g. Gemini "Copy" button)
+    if (!formatted && plain && plain.includes('\n')) {
+      const hasGeminiMarkers =
+        /(^|\n)\s*([*•\-o]|\d+[\.\)])\s+/m.test(plain) ||
+        /(^|\n)\s*(job\s+description|key\s+responsibilities|responsibilities|duties|requirements(\s*\/\s*qualifications)?|qualifications|shift\s+details):?/i.test(
+          plain
+        );
+
+      if (hasGeminiMarkers) {
+        formatted = formatGeminiText(plain);
+      }
+    }
+
+    if (formatted !== null) {
       e.preventDefault();
       const textarea = e.currentTarget;
       const start = textarea.selectionStart;
       const end = textarea.selectionEnd;
-      const formatted = formatGeminiText(pasted);
 
       const before = text.substring(0, start);
       const after = text.substring(end);
       const updated = before + formatted + after;
       setText(updated);
+      triggerFormatNotice(fieldKey);
 
       setTimeout(() => {
         textarea.focus();
-        const newPos = start + formatted.length;
+        const newPos = start + formatted!.length;
         textarea.setSelectionRange(newPos, newPos);
       }, 0);
     }
@@ -1397,7 +1436,14 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
       {/* Description */}
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="block text-sm font-semibold text-slate-900 dark:text-white">Description *</label>
+          <div className="flex items-center gap-2">
+            <label className="block text-sm font-semibold text-slate-900 dark:text-white">Description *</label>
+            {formatNotice === 'desc' && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 rounded-full animate-pulse">
+                ✨ Smart Formatted!
+              </span>
+            )}
+          </div>
           {/* Dedicated Description Formatting Toolbar */}
           <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
             <button
@@ -1509,7 +1555,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
               type="button"
               title="Gemini Smart Format (ස්වයංක්‍රීයව Gemini bullets & spaces සැකසීම)"
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => applyTextFormat(descriptionRef.current, description, setDescription, 'geminiFormat')}
+              onClick={() => applyTextFormat(descriptionRef.current, description, setDescription, 'geminiFormat', undefined, 'desc')}
               className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/60 rounded border border-purple-200 dark:border-purple-800/80 transition-colors shadow-2xs"
             >
               <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
@@ -1521,7 +1567,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
           ref={descriptionRef}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          onPaste={(e) => handleSmartPaste(e, description, setDescription)}
+          onPaste={(e) => handleSmartPaste(e, description, setDescription, 'desc')}
           onFocus={() => {
             setShowDescColorPicker(false);
             setShowReqColorPicker(false);
@@ -1536,7 +1582,14 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
       {/* Requirements */}
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="block text-sm font-semibold text-slate-900 dark:text-white">Requirements (සුදුසුකම්)</label>
+          <div className="flex items-center gap-2">
+            <label className="block text-sm font-semibold text-slate-900 dark:text-white">Requirements (සුදුසුකම්)</label>
+            {formatNotice === 'req' && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 rounded-full animate-pulse">
+                ✨ Smart Formatted!
+              </span>
+            )}
+          </div>
           {/* Dedicated Requirements Formatting Toolbar */}
           <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700">
             <button
@@ -1648,7 +1701,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
               type="button"
               title="Gemini Smart Format (ස්වයංක්‍රීයව Gemini bullets & spaces සැකසීම)"
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => applyTextFormat(requirementsRef.current, requirements, setRequirements, 'geminiFormat')}
+              onClick={() => applyTextFormat(requirementsRef.current, requirements, setRequirements, 'geminiFormat', undefined, 'req')}
               className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/60 rounded border border-purple-200 dark:border-purple-800/80 transition-colors shadow-2xs"
             >
               <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
@@ -1660,7 +1713,7 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
           ref={requirementsRef}
           value={requirements}
           onChange={(e) => setRequirements(e.target.value)}
-          onPaste={(e) => handleSmartPaste(e, requirements, setRequirements)}
+          onPaste={(e) => handleSmartPaste(e, requirements, setRequirements, 'req')}
           onFocus={() => {
             setShowDescColorPicker(false);
             setShowReqColorPicker(false);

@@ -1,5 +1,239 @@
 import React, { type ReactNode } from 'react';
 
+const INLINE_TAG_NAMES = ['u', 'red', 'blue', 'green', 'amber', 'purple', 'mark'] as const;
+type ColorOption = 'red' | 'blue' | 'green' | 'amber' | 'purple';
+
+interface InlineStyleState {
+  isBold?: boolean;
+  isItalic?: boolean;
+  isUnderline?: boolean;
+  activeColor?: ColorOption | null;
+  isMark?: boolean;
+}
+
+const TAG_ONLY_REGEX = /<\/?(?:u|red|blue|green|amber|purple|mark)>/gi;
+
+/**
+ * Strips inline formatting tags (and optionally bold/italic markers) for structural line inspection.
+ */
+function stripFormattingForInspection(str: string): string {
+  return str
+    .replace(TAG_ONLY_REGEX, '')
+    .replace(/^\*\*|\*\*$/g, '')
+    .replace(/^\*|\*$/g, '')
+    .trim();
+}
+
+/**
+ * Removes leading markdown heading hashes (e.g. "### ") even if preceded by inline formatting tags
+ * like "<blue>### Key Responsibilities:</blue>" -> "<blue>Key Responsibilities:</blue>".
+ */
+function stripHeadingHashesPreservingTags(str: string): string {
+  return str.replace(
+    /^((?:<\/?(?:u|red|blue|green|amber|purple|mark)>|\*\*|\*|\s)*)#{1,3}\s+/i,
+    '$1'
+  );
+}
+
+/**
+ * Removes leading numbered list prefix (e.g. "1. ") while preserving outer formatting tags.
+ */
+function stripNumberPrefixPreservingTags(str: string): { numLabel: string; restText: string } | null {
+  const plain = stripFormattingForInspection(str);
+  const plainMatch = plain.match(/^(\(?([0-9]{1,2}|[IVXLCDM]{1,4})\)?[\.\)]\s*)(.+)/i);
+  if (!plainMatch) return null;
+
+  const numLabel = plainMatch[1].trim();
+  const restText = str.replace(
+    /^((?:<\/?(?:u|red|blue|green|amber|purple|mark)>|\*\*|\*|\s)*)(\(?([0-9]{1,2}|[IVXLCDM]{1,4})\)?[\.\)]\s*)/i,
+    '$1'
+  );
+  return { numLabel, restText };
+}
+
+/**
+ * Wraps a single line of text with an inline formatting tag/markdown while keeping
+ * structural block prefixes (e.g. "### ", "• ", "  • ", "1. ") OUTSIDE the inline tags.
+ */
+export function wrapLineWithInlineFormat(
+  line: string,
+  openToken: string,
+  closeToken: string
+): string {
+  if (!line.trim()) return line;
+  const match = line.match(/^(\s*(?:#{1,3}\s+|[•*-]\s+|\(?[0-9]{1,2}\)?[\.\)]\s+))(.*)$/);
+  if (match) {
+    const prefix = match[1];
+    const body = match[2];
+    if (!body.trim()) return line;
+    return `${prefix}${openToken}${body}${closeToken}`;
+  }
+  return `${openToken}${line}${closeToken}`;
+}
+
+/**
+ * Converts rich HTML copied from Gemini, ChatGPT, Google Docs, or web pages into clean Markdown
+ * preserving headings, numbered lists, nested bullets, bold, italic, and underline.
+ */
+export function convertClipboardHtmlToMarkdown(html: string): string {
+  if (!html || typeof DOMParser === 'undefined') return '';
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+
+  const lines: string[] = [];
+
+  const getInlineText = (node: Node): string => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      return (node.textContent || '').replace(/\u00A0/g, ' ');
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return '';
+
+    const el = node as HTMLElement;
+    const tag = el.tagName.toLowerCase();
+
+    if (tag === 'br') return '\n';
+
+    let inner = '';
+    el.childNodes.forEach((child) => {
+      inner += getInlineText(child);
+    });
+
+    if (!inner) return '';
+
+    if (tag === 'strong' || tag === 'b' || (el.style?.fontWeight && Number(el.style.fontWeight) >= 600)) {
+      const trimmed = inner.trim();
+      if (!trimmed) return inner;
+      const lead = inner.match(/^\s*/)?.[0] || '';
+      const trail = inner.match(/\s*$/)?.[0] || '';
+      return `${lead}**${trimmed}**${trail}`;
+    }
+
+    if (tag === 'em' || tag === 'i') {
+      const trimmed = inner.trim();
+      if (!trimmed) return inner;
+      const lead = inner.match(/^\s*/)?.[0] || '';
+      const trail = inner.match(/\s*$/)?.[0] || '';
+      return `${lead}*${trimmed}*${trail}`;
+    }
+
+    if (tag === 'u') {
+      const trimmed = inner.trim();
+      if (!trimmed) return inner;
+      const lead = inner.match(/^\s*/)?.[0] || '';
+      const trail = inner.match(/\s*$/)?.[0] || '';
+      return `${lead}<u>${trimmed}</u>${trail}`;
+    }
+
+    return inner;
+  };
+
+  const processList = (listEl: HTMLElement, depth: number) => {
+    const isOrdered = listEl.tagName.toLowerCase() === 'ol';
+    let counter = Number(listEl.getAttribute('start') || '1') || 1;
+
+    Array.from(listEl.children).forEach((child) => {
+      if (child.tagName.toLowerCase() !== 'li') return;
+
+      let directTextParts: string[] = [];
+      const nestedLists: HTMLElement[] = [];
+
+      child.childNodes.forEach((liChild) => {
+        if (liChild.nodeType === Node.ELEMENT_NODE) {
+          const childTag = (liChild as HTMLElement).tagName.toLowerCase();
+          if (childTag === 'ul' || childTag === 'ol') {
+            nestedLists.push(liChild as HTMLElement);
+            return;
+          }
+          if (childTag === 'p' || childTag === 'div') {
+            const pText = getInlineText(liChild).trim();
+            if (pText) directTextParts.push(pText);
+            return;
+          }
+        }
+        directTextParts.push(getInlineText(liChild));
+      });
+
+      const itemText = directTextParts.join(' ').replace(/\s+/g, ' ').trim();
+      if (itemText) {
+        if (depth === 0) {
+          if (isOrdered) {
+            lines.push(`${counter}. ${itemText}`);
+            counter++;
+          } else {
+            lines.push(`• ${itemText}`);
+          }
+        } else {
+          lines.push(`  • ${itemText}`);
+        }
+      }
+
+      nestedLists.forEach((nested) => processList(nested, depth + 1));
+    });
+
+    if (depth === 0) {
+      lines.push('');
+    }
+  };
+
+  const walkBlock = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const txt = (node.textContent || '').replace(/\u00A0/g, ' ').trim();
+      if (txt) lines.push(txt);
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+    const el = node as HTMLElement;
+    const tag = el.tagName.toLowerCase();
+
+    if (tag === 'script' || tag === 'style') return;
+
+    if (tag === 'ul' || tag === 'ol') {
+      processList(el, 0);
+      return;
+    }
+
+    if (/^h[1-6]$/.test(tag)) {
+      const headingText = getInlineText(el).replace(/^\*\*|\*\*$/g, '').trim();
+      if (headingText) {
+        lines.push(`### ${headingText}`);
+        lines.push('');
+      }
+      return;
+    }
+
+    if (tag === 'p' || tag === 'blockquote') {
+      const pText = getInlineText(el).trim();
+      if (pText) {
+        lines.push(pText);
+        lines.push('');
+      }
+      return;
+    }
+
+    // Container elements like div/section/article/span: inspect children if block elements exist inside
+    const hasBlockChildren = Array.from(el.children).some((c) =>
+      ['p', 'div', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote'].includes(
+        c.tagName.toLowerCase()
+      )
+    );
+
+    if (hasBlockChildren) {
+      el.childNodes.forEach((child) => walkBlock(child));
+    } else {
+      const inline = getInlineText(el).trim();
+      if (inline) {
+        lines.push(inline);
+        if (tag === 'div') lines.push('');
+      }
+    }
+  };
+
+  doc.body.childNodes.forEach((child) => walkBlock(child));
+  return lines.join('\n').trim();
+}
+
 /**
  * Normalizes and cleans raw text (especially from Google Gemini) into clean,
  * structured markdown with proper headings, numbered steps, sub-bullets, and line spacing.
@@ -9,6 +243,15 @@ export function formatGeminiText(rawText: string): string {
 
   const lines = rawText.split('\n');
   const processed: string[] = [];
+
+  // Track whether we're inside a list-oriented section (responsibilities, requirements, skills, benefits)
+  let inListSection = false;
+
+  const majorHeaderRegex =
+    /^(job\s+description|job\s+summary(\s*&\s*description)?|position\s+summary|role\s+overview|about\s+(the\s+role|us)|company\s+overview|key\s+responsibilities|role\s+responsibilities|main\s+duties|duties(\s*&\s*responsibilities)?|responsibilities|requirements(\s*\/\s*qualifications)?|job\s+requirements|qualifications(\s*(&|\/)\s*.*)?|required\s+skills|candidate\s+profile|essential\s+criteria|what\s+you\s+bring|experience|skills|benefits|what\s+we\s+offer|salary\s*&\s*benefits|compensation|shift\s+details.*|working\s+(conditions|hours)|how\s+to\s+apply):?$/i;
+
+  const listSectionRegex =
+    /(responsibilities|duties|requirements|qualifications|skills|benefits|what\s+we\s+offer|criteria|shift\s+details|what\s+you\s+bring)/i;
 
   for (let i = 0; i < lines.length; i++) {
     const rawLine = lines[i];
@@ -22,15 +265,21 @@ export function formatGeminiText(rawText: string): string {
       continue;
     }
 
-    // 1. Detect major section headers like "Key Responsibilities:", "Job Requirements:", "Qualifications:"
-    const isMajorHeader =
-      /^(key\s+responsibilities|responsibilities|duties|requirements|qualifications|qualifications\s+&.*|experience|skills|benefits|how\s+to\s+apply|about\s+the\s+role|working\s+conditions):?$/i.test(
-        trimmed
-      ) || /^###\s+/i.test(trimmed);
+    const plainCheck = stripFormattingForInspection(trimmed);
+    const hasExplicitHeading = /^#{1,3}\s+/i.test(plainCheck);
+
+    // 1. Detect major section headers like "Key Responsibilities:", "Requirements / Qualifications:"
+    const isMajorHeader = majorHeaderRegex.test(plainCheck) || hasExplicitHeading;
 
     if (isMajorHeader) {
-      const cleanHeader = trimmed.replace(/^###\s*/, '');
-      processed.push(`### ${cleanHeader}`);
+      inListSection = listSectionRegex.test(plainCheck);
+      // Normalize so "### " is placed properly (preserving outer color tags cleanly if present)
+      const withoutHash = stripHeadingHashesPreservingTags(trimmed);
+      // Ensure blank line before section header (if not first line)
+      if (processed.length > 0 && processed[processed.length - 1] !== '') {
+        processed.push('');
+      }
+      processed.push(`### ${withoutHash.replace(/^###\s*/i, '')}`);
       continue;
     }
 
@@ -39,12 +288,13 @@ export function formatGeminiText(rawText: string): string {
     if (numSectionMatch) {
       const num = numSectionMatch[2];
       const rest = numSectionMatch[3].trim();
+      inListSection = true;
       processed.push(`${num}. ${rest}`);
       continue;
     }
 
-    // 3. Detect Sub-bullets with indentation (e.g. "   * ...", "  o ...", "    - ...") OR any "o ..." (Gemini circle sub-bullet)
-    const isIndentedBullet = /^(\s{2,}|\t+)[*•\-o]\s+(.+)/.exec(rawLine);
+    // 3. Detect Sub-bullets with indentation (e.g. "   * ...", "  o ...", "    - ...") OR any "o ..."
+    const isIndentedBullet = /^(\s{2,}|\t+)[*•\-o▫️]\s+(.+)/.exec(rawLine);
     const isGeminiCircleBullet = /^(\s*)o\s+(.+)/.exec(rawLine);
     if (isIndentedBullet) {
       const content = isIndentedBullet[2].trim();
@@ -56,45 +306,89 @@ export function formatGeminiText(rawText: string): string {
       continue;
     }
 
-    // 4. Detect Standard Root Bullets (e.g. "* ...", "- ...", "o ...", "• ...")
-    const isRootBullet = /^[*•\-o]\s+(.+)/.exec(trimmed);
+    // 4. Detect Standard Root Bullets (e.g. "* ...", "- ...", "• ...")
+    const isRootBullet = /^[*•\-]\s+(.+)/.exec(trimmed);
     if (isRootBullet) {
       const content = isRootBullet[1].trim();
       processed.push(`• ${content}`);
       continue;
     }
 
-    // Standard text line
+    // 5. Lone short heading ending with ":" inside body (e.g. "Required Documents:")
+    if (plainCheck.endsWith(':') && plainCheck.length < 80 && !plainCheck.startsWith('http')) {
+      inListSection = listSectionRegex.test(plainCheck);
+      if (processed.length > 0 && processed[processed.length - 1] !== '') {
+        processed.push('');
+      }
+      processed.push(trimmed);
+      continue;
+    }
+
+    // 6. Auto-bulletize list items under list headings when Chrome stripped <li> markers on copy
+    if (inListSection) {
+      const sentenceCount = (plainCheck.match(/[.!?](\s|$)/g) || []).length;
+      const looksLikeListItem =
+        plainCheck.length <= 220 &&
+        sentenceCount <= 1 &&
+        !/^https?:\/\//i.test(plainCheck);
+
+      if (looksLikeListItem) {
+        // Compact extra blank line between consecutive auto-bullets so the list stays cohesive
+        if (
+          processed.length >= 2 &&
+          processed[processed.length - 1] === '' &&
+          processed[processed.length - 2].startsWith('• ')
+        ) {
+          processed.pop();
+        }
+        processed.push(`• ${trimmed}`);
+        continue;
+      }
+    }
+
+    // Standard paragraph line
     processed.push(trimmed);
   }
 
-  return processed.join('\n');
+  // Also compact blank lines between consecutive root/indented bullets pasted from HTML <p> lists
+  const compacted: string[] = [];
+  for (let i = 0; i < processed.length; i++) {
+    const curr = processed[i];
+    const prev = compacted[compacted.length - 1];
+    const next = processed[i + 1];
+    if (
+      curr === '' &&
+      prev &&
+      next &&
+      (prev.startsWith('• ') || prev.startsWith('  • ')) &&
+      (next.startsWith('• ') || next.startsWith('  • '))
+    ) {
+      continue;
+    }
+    compacted.push(curr);
+  }
+
+  return compacted.join('\n').trim();
 }
 
 /**
- * Tokenizes and renders inline formatting tags:
- * - **bold**
- * - *italic*
- * - <u>underline</u>
- * - <red>text</red>
- * - <blue>text</blue>
- * - <green>text</green>
- * - <amber>text</amber>
- * - <purple>text</purple>
- * - <mark>text</mark>
- * Safely converts to React elements without dangerouslySetInnerHTML.
+ * Internal tokenizer returning both React nodes and the final active inline state
+ * so Key-Value pairs never break open tags across ":" boundaries.
  */
-export function renderFormattedInlineText(textStr: string): ReactNode {
-  if (!textStr) return null;
+function renderInlineWithState(
+  textStr: string,
+  initialState: InlineStyleState = {}
+): { nodes: ReactNode[]; finalState: InlineStyleState } {
+  if (!textStr) return { nodes: [], finalState: initialState };
 
-  // Regex to split on all supported inline formatting tags
-  const tokenRegex = /(<\/?(?:u|red|blue|green|amber|purple|mark)>|\*\*[^*]+\*\*|\*[^*]+\*)/gi;
+  const tokenRegex = /(<\/?(?:u|red|blue|green|amber|purple|mark)>|\*\*[\s\S]+?\*\*|\*[^*\n]+\*)/gi;
   const parts = textStr.split(tokenRegex);
 
-  // Active style states
-  let isUnderline = false;
-  let activeColor: 'red' | 'blue' | 'green' | 'amber' | 'purple' | null = null;
-  let isMark = false;
+  let isBold = Boolean(initialState.isBold);
+  let isItalic = Boolean(initialState.isItalic);
+  let isUnderline = Boolean(initialState.isUnderline);
+  let activeColor: ColorOption | null = initialState.activeColor ?? null;
+  let isMark = Boolean(initialState.isMark);
 
   const nodes: ReactNode[] = [];
 
@@ -104,7 +398,6 @@ export function renderFormattedInlineText(textStr: string): ReactNode {
 
     const lower = part.toLowerCase();
 
-    // Check tags
     if (lower === '<u>') {
       isUnderline = true;
       continue;
@@ -168,40 +461,66 @@ export function renderFormattedInlineText(textStr: string): ReactNode {
       continue;
     }
 
-    // Check Markdown Bold: **text**
+    // Bold: **text** (recursively parse inner content so nested <blue>/<u> tags work too!)
     if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
-      const boldContent = part.slice(2, -2).trim();
-      if (!boldContent) continue;
-      nodes.push(
-        wrapStyledContent(boldContent, idx, true, false, isUnderline, activeColor, isMark)
-      );
+      const inner = part.slice(2, -2);
+      if (!inner.trim()) continue;
+      const { nodes: innerNodes } = renderInlineWithState(inner, {
+        isBold: true,
+        isItalic,
+        isUnderline,
+        activeColor,
+        isMark,
+      });
+      if (innerNodes.length > 0) {
+        nodes.push(<React.Fragment key={`b-${idx}`}>{innerNodes}</React.Fragment>);
+      }
       continue;
     }
 
-    // Check Markdown Italic: *text*
+    // Italic: *text* (recursively parse inner content)
     if (part.startsWith('*') && part.endsWith('*') && part.length >= 2) {
-      const italicContent = part.slice(1, -1).trim();
-      if (!italicContent) continue;
-      nodes.push(
-        wrapStyledContent(italicContent, idx, false, true, isUnderline, activeColor, isMark)
-      );
+      const inner = part.slice(1, -1);
+      if (!inner.trim()) continue;
+      const { nodes: innerNodes } = renderInlineWithState(inner, {
+        isBold,
+        isItalic: true,
+        isUnderline,
+        activeColor,
+        isMark,
+      });
+      if (innerNodes.length > 0) {
+        nodes.push(<React.Fragment key={`i-${idx}`}>{innerNodes}</React.Fragment>);
+      }
       continue;
     }
 
-    // Normal text segment with potential active styles
+    // Plain text segment
     const cleanText = part.replace(/\*/g, '');
     if (!cleanText) continue;
 
-    if (isUnderline || activeColor || isMark) {
+    if (isBold || isItalic || isUnderline || activeColor || isMark) {
       nodes.push(
-        wrapStyledContent(cleanText, idx, false, false, isUnderline, activeColor, isMark)
+        wrapStyledContent(cleanText, idx, isBold, isItalic, isUnderline, activeColor, isMark)
       );
     } else {
       nodes.push(cleanText);
     }
   }
 
-  return nodes.length > 0 ? nodes : textStr;
+  return {
+    nodes,
+    finalState: { isBold, isItalic, isUnderline, activeColor, isMark },
+  };
+}
+
+/**
+ * Tokenizes and renders inline formatting tags safely without dangerouslySetInnerHTML.
+ */
+export function renderFormattedInlineText(textStr: string): ReactNode {
+  if (!textStr) return null;
+  const { nodes } = renderInlineWithState(textStr);
+  return nodes.length > 0 ? nodes : null;
 }
 
 function wrapStyledContent(
@@ -210,7 +529,7 @@ function wrapStyledContent(
   isBold: boolean,
   isItalic: boolean,
   isUnderline: boolean,
-  color: 'red' | 'blue' | 'green' | 'amber' | 'purple' | null,
+  color: ColorOption | null,
   isMark: boolean
 ): ReactNode {
   let classNames = '';
@@ -232,7 +551,8 @@ function wrapStyledContent(
   else if (color === 'purple') classNames += ' text-purple-600 dark:text-purple-400 font-semibold';
 
   if (isMark) {
-    classNames += ' bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-100 px-1.5 py-0.5 rounded font-medium shadow-2xs';
+    classNames +=
+      ' bg-amber-100 dark:bg-amber-900/50 text-amber-950 dark:text-amber-100 px-1.5 py-0.5 rounded font-medium shadow-2xs';
   }
 
   return (
@@ -244,14 +564,13 @@ function wrapStyledContent(
 
 /**
  * Main Content Formatter: parses full multiline descriptions/requirements into structured React elements
- * supporting headings, numbered sections, nested sub-bullets, and clean line spacing.
+ * supporting headings, numbered sections, nested sub-bullets, inline colors/underline, and clean line spacing.
  */
 export function renderFormattedContent(text: string | null | undefined): ReactNode {
   if (!text) return null;
 
   const lines = text.split('\n');
 
-  // Helper for connector words ("සහ", "හෝ", "or", "and")
   const isConnectorLine = (str: string) => {
     const clean = str.replace(/^[-*•\(\)]+|\s+|[\(\)]+/g, '').toLowerCase();
     return (
@@ -273,9 +592,15 @@ export function renderFormattedContent(text: string | null | undefined): ReactNo
       return <div key={i} className="h-3" aria-hidden="true" />;
     }
 
-    // 1. Detect Markdown Subheadings (e.g. "### ...", "## ...", "# ...")
-    if (trimmed.startsWith('### ') || trimmed.startsWith('## ') || trimmed.startsWith('# ')) {
-      const headingText = trimmed.replace(/^#+\s*/, '');
+    const plainForCheck = stripFormattingForInspection(trimmed);
+    // If line only contained empty formatting tags, skip cleanly
+    if (!plainForCheck) {
+      return null;
+    }
+
+    // 1. Detect Markdown Subheadings (e.g. "### ...", "## ...", "# ...", even if wrapped in <blue>...</blue>)
+    if (/^#{1,3}\s+/.test(plainForCheck)) {
+      const headingText = stripHeadingHashesPreservingTags(trimmed);
       return (
         <h4
           key={i}
@@ -287,22 +612,28 @@ export function renderFormattedContent(text: string | null | undefined): ReactNo
       );
     }
 
-    // 1.1 Detect Full Bold Title Lines (e.g. "**සුදුසුකම් (Requirements):**", "**Key Responsibilities:**")
-    if (trimmed.startsWith('**') && trimmed.endsWith('**') && trimmed.length > 4) {
-      const titleContent = trimmed.slice(2, -2).trim();
+    // 1.1 Detect Full Bold Title Lines (e.g. "**සුදුසුකම් (Requirements):**", "<blue>**Title**</blue>")
+    const withoutInlineTags = trimmed.replace(TAG_ONLY_REGEX, '').trim();
+    if (
+      withoutInlineTags.startsWith('**') &&
+      withoutInlineTags.endsWith('**') &&
+      withoutInlineTags.length > 4 &&
+      !withoutInlineTags.slice(2, -2).includes('**')
+    ) {
+      const cleanedTitle = trimmed.replace(/\*\*/g, '');
       return (
         <h4
           key={i}
           className="text-base font-bold text-slate-900 dark:text-white mt-5 mb-2.5 flex items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-1.5"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-400 shrink-0"></span>
-          <span>{renderFormattedInlineText(titleContent)}</span>
+          <span>{renderFormattedInlineText(cleanedTitle)}</span>
         </h4>
       );
     }
 
     // 2. Detect Connector Words ("සහ", "හෝ", "නැතහොත්")
-    if (isConnectorLine(trimmed)) {
+    if (isConnectorLine(plainForCheck)) {
       return (
         <div key={i} className="flex gap-2.5 items-start my-2">
           <span className="text-blue-500 dark:text-blue-400 font-bold shrink-0 mt-1 text-xs opacity-0 select-none">
@@ -315,21 +646,19 @@ export function renderFormattedContent(text: string | null | undefined): ReactNo
       );
     }
 
-    // 3. Detect Numbered Section Headers (e.g. "1. Guest Rooms & Public Areas:", "1. ...")
-    const numberMatch = trimmed.match(/^(\(?([0-9]{1,2}|[IVXLCDM]{1,4})\)?[\.\)]\s*)(.+)/i);
-    if (numberMatch) {
-      const numLabel = numberMatch[1].trim();
-      const restText = numberMatch[3];
+    // 3. Detect Numbered Section Headers (e.g. "1. Guest Rooms & Public Areas:", "<blue>1. ...</blue>")
+    const numResult = stripNumberPrefixPreservingTags(trimmed);
+    if (numResult) {
       return (
         <div
           key={i}
           className="flex gap-2.5 items-start mt-4 mb-1.5 bg-blue-50/50 dark:bg-slate-800/50 p-2.5 rounded-xl border border-blue-100/60 dark:border-slate-800"
         >
           <span className="shrink-0 px-2.5 py-0.5 text-xs font-black bg-blue-600 text-white rounded-md mt-0.5 shadow-xs">
-            {numLabel}
+            {numResult.numLabel}
           </span>
           <span className="leading-relaxed text-slate-900 dark:text-white font-bold text-sm sm:text-base">
-            {renderFormattedInlineText(restText)}
+            {renderFormattedInlineText(numResult.restText)}
           </span>
         </div>
       );
@@ -368,31 +697,13 @@ export function renderFormattedContent(text: string | null | undefined): ReactNo
       );
     }
 
-    // 6. Detect Key-Value Pairs (e.g. "තනතුර: ...", "Company: ...")
-    // Only if it doesn't look like a lone section heading (i.e. has substantial value after colon)
-    const colonMatch = trimmed.match(/^([^:]+:\s*)(.+)/);
-    if (colonMatch && !trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
-      const keyPart = colonMatch[1];
-      const valPart = colonMatch[2];
-      return (
-        <div key={i} className="flex gap-2.5 items-start mt-2.5">
-          <span className="text-blue-600 dark:text-blue-400 font-bold shrink-0 mt-1 text-sm">
-            🔹
-          </span>
-          <div className="leading-relaxed">
-            <strong className="text-slate-900 dark:text-white font-bold">
-              {renderFormattedInlineText(keyPart)}
-            </strong>
-            <span className="text-slate-700 dark:text-slate-300 ml-1">
-              {renderFormattedInlineText(valPart)}
-            </span>
-          </div>
-        </div>
-      );
-    }
-
-    // 7. Lone heading ending with a colon (e.g. "Key Responsibilities:", "Required Documents:")
-    if (trimmed.endsWith(':') && trimmed.length < 80) {
+    // 6. Lone heading ending with a colon (checked BEFORE Key-Value pairs so "<blue>Title:</blue>" is a heading!)
+    if (
+      plainForCheck.endsWith(':') &&
+      plainForCheck.length < 80 &&
+      !plainForCheck.startsWith('http://') &&
+      !plainForCheck.startsWith('https://')
+    ) {
       return (
         <h4
           key={i}
@@ -401,6 +712,42 @@ export function renderFormattedContent(text: string | null | undefined): ReactNo
           <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
           <span>{renderFormattedInlineText(trimmed)}</span>
         </h4>
+      );
+    }
+
+    // 7. Detect Key-Value Pairs (e.g. "තනතුර: ...", "Company: ...", "**Salary:** 50,000", "<blue>Salary:</blue> 50,000")
+    // Ensure we don't split on "https://" or right before closing inline tags like "</blue>" and preserve open inline state across ":"
+    const kvSplitMatch = trimmed.match(
+      /^((?:<\/?(?:u|red|blue|green|amber|purple|mark)>|\*\*|\*|[^:<])+:(?!\/\/)(?:<\/(?:u|red|blue|green|amber|purple|mark)>|\*\*|\*)*\s*)(.+)/i
+    );
+    if (
+      kvSplitMatch &&
+      !plainForCheck.startsWith('http://') &&
+      !plainForCheck.startsWith('https://') &&
+      stripFormattingForInspection(kvSplitMatch[2]).length > 0
+    ) {
+      const keyPart = kvSplitMatch[1];
+      const valPart = kvSplitMatch[2];
+      const keyRendered = renderInlineWithState(keyPart, { isBold: true });
+      const valRendered = renderInlineWithState(valPart, {
+        ...keyRendered.finalState,
+        isBold: false,
+      });
+
+      return (
+        <div key={i} className="flex gap-2.5 items-start mt-2.5">
+          <span className="text-blue-600 dark:text-blue-400 font-bold shrink-0 mt-1 text-sm">
+            🔹
+          </span>
+          <div className="leading-relaxed">
+            <strong className="text-slate-900 dark:text-white font-bold">
+              {keyRendered.nodes}
+            </strong>
+            <span className="text-slate-700 dark:text-slate-300 ml-1">
+              {valRendered.nodes}
+            </span>
+          </div>
+        </div>
       );
     }
 
