@@ -338,4 +338,46 @@
 
 ---
 
-*Last Updated: October 24, 2026 by Antigravity AI*
+## 7. Major Updates & Milestones (October 26 – December 7, 2026)
+
+* **Mobile Home Stat Cards Polish (COMPLETED - OCTOBER 26-27, 2026):**
+  * Hidden desktop chevron dropdown triggers (`▼`) on mobile viewports in `Home.tsx`, optimized padding & icon sizing, and removed premature `truncate` classes to guarantee zero text clipping on mobile stat cards.
+
+* **Real Job Sentinel Watcher, Serverless Scrape Proxy & Universal HTML Extractor (COMPLETED - OCTOBER 27-30, 2026):**
+  * **Zero Mock Data:** Removed all fake scraper mock data and built a real automated **Job Sentinel Watcher** (`scripts/jobSentinelWatcher.js`) scheduled via GitHub Actions (`.github/workflows/job-sentinel-cron.yml`, Node 22, admin auth support).
+  * **62 Verified Career Sources:** Populated 45 high-frequency hiring Sri Lankan state institutions (including exact official SLBFE recruitments URL under government sector) plus private corporate and overseas career portals in Admin Sources Manager, with a 1-click **Single Link Scan** button per source (`src/lib/adminScraperTrigger.ts`).
+  * **Serverless CORS Scrape Proxy (`api/scrape-proxy.js`):** Added secure Vercel serverless proxy routed via canonical `https://www.jobnews.lk` to eliminate browser CORS and redirect failures.
+  * **Universal Smart HTML Job Extractor:** Scans all 62 source websites, supports Bank Examiner and official PDF circular vacancy matches, automatically drops expired notices, eliminates raw file downloads in `apply_url`, and formats clean rich job descriptions.
+
+* **Festive Seasonal Snowfall Engine (COMPLETED - OCTOBER 30, 2026):**
+  * Implemented `src/lib/festiveTheme.ts` (`auto` Nov 1 – Dec 31, `enabled`, `disabled` with instant 0ms Admin toggle) and `src/components/SnowfallOverlay.tsx` using crystalline snowflake sprites (`public/snowflake.png`) and Santa hat accent (`public/santa-hat.png`).
+  * **Dual-Mode & 60fps Optimization:** Hero-clipped in Light Mode, full-screen in Dark Mode, multi-directional rotation with 3D fluttering, GPU layer isolation, offscreen sprite caching, delta-time smoothing, zero blur, and completely excluded from `/admin` routes for zero overhead.
+
+* **Custom SEO URL Slug Editor & Smart Sinhala Slug Generator (COMPLETED - NOVEMBER 8-11, 2026):**
+  * Added Social Services Department & Rural Development Ministry to quick-select institution data (`src/data/institutionsData.ts`).
+  * Added custom editable SEO URL slug field and intelligent Sinhala-friendly slug generator (`src/lib/slugUtils.ts`, `AdminJobForm.tsx`).
+
+* **Dual Apply Method, Top Quick Apply Card & URL Persistence Fixes (COMPLETED - NOVEMBER 14-25, 2026):**
+  * Fixed Gazette / Institutional Notice source URL handling and Search Console SEO across `api/og.js`, `api/share-job.js`, `ShareButtons.tsx`, `Jobs.tsx`, `NotFound.tsx`, `facebookAutoPoster.ts`, and `whatsappAutoPoster.ts`.
+  * Added **Dual Apply Method** support and a prominent **Top Quick Apply Card** on `JobDetail.tsx`.
+  * Fixed `apply_url` persistence bug for draft and online vacancies (`src/lib/supabase.ts`).
+
+* **Google AdSense Readiness, Verification & Editorial Content Upgrades (COMPLETED - NOVEMBER 11 – DECEMBER 5, 2026):**
+  * Added GDPR/AdSense `CookieConsent.tsx`, `AdPlaceholder.tsx`, and upgraded `Layout.tsx`, `Footer.tsx`, `About.tsx`, `PrivacyPolicy.tsx`, `Terms.tsx`, and `vercel.json` for full AdSense policy compliance.
+  * Fixed canonical SEO sitemap domain & `robots.txt` filter rules (`api/sitemap.js`, `src/scripts/generateSitemap.js`, `public/sitemap.xml`, `public/robots.txt`).
+  * Added **Google AdSense verification code** (`index.html`) and official `public/ads.txt` (`google.com, pub-2512136924351306, DIRECT, f08c47fec0942fa0`).
+  * Launched bilingual **Career Guides & FAQ** hub (`src/pages/CareerGuides.tsx`, integrated in `App.tsx`, `Navbar.tsx`, `Footer.tsx`, `Home.tsx`, and sitemaps) covering Government Gazette applications, ATS CV writing, and job-seeker guidance.
+
+* **Smart Gemini Paste, Rich Text Formatting Engine & Unified Card Formatting (COMPLETED - NOVEMBER 30 – DECEMBER 5, 2026):**
+  * Created unified `src/lib/richTextFormatter.tsx` supporting bold, italic, underline (`<u>`), highlight (`<mark>`), semantic inline colors (`<red>`, `<blue>`, `<green>`, `<amber>`, `<purple>`), headings, bullets, numbered lists, and `stripFormattingToPlainText()` for clean plain-text card snippets and JSON-LD.
+  * Added **Smart Gemini Paste & Auto-Format** in `AdminJobForm.tsx` with clean color tag handling and structural prefix preservation.
+  * Unified rich formatting across the **Job Overview box**, **`JobDetail.tsx`**, all **Notice Cards** (`TextNoticeCard.tsx`, `ImageNoticeCard.tsx`, `PdfNoticeCard.tsx`), and the **Admin Dashboard Preview Modal** (`AdminDashboard.tsx`).
+
+* **New ThinkBook Laptop Environment Migration (COMPLETED - DECEMBER 6-7, 2026):**
+  * Migrated full project workspace, `.git` history, `.env` secrets, and Antigravity conversation archives from `C:\Users\Lenovo\Desktop\My Website` to **`C:\Users\kusal\Desktop\My Website`**.
+  * Verified `Node v26.14.0`, `npm 11.21.3`, GitHub Desktop, clean production `npm run build` (0 errors), and `http://localhost:5173/` Vite dev server.
+  * Archived primary legacy conversation ID: `d28966d7-1052-4a04-9cea-54a0ee905881` (accessible for deep historical lookup anytime).
+
+---
+
+*Last Updated: December 7, 2026 by Antigravity AI*
