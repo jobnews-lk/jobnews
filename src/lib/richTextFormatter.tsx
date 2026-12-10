@@ -75,7 +75,7 @@ export function wrapLineWithInlineFormat(
   closeToken: string
 ): string {
   if (!line.trim()) return line;
-  const match = line.match(/^(\s*(?:#{1,3}\s+|[•*-]\s+|\(?[0-9]{1,2}\)?[\.\)]\s+))(.*)$/);
+  const match = line.match(/^(\s*(?:#{1,3}\s+|[•*\-●▪▸►○◦▫]\s+|\(?[0-9]{1,2}\)?[\.\)]\s+))(.*)$/);
   if (match) {
     const prefix = match[1];
     const body = match[2];
@@ -147,26 +147,43 @@ export function convertClipboardHtmlToMarkdown(html: string): string {
     let counter = Number(listEl.getAttribute('start') || '1') || 1;
 
     Array.from(listEl.children).forEach((child) => {
-      if (child.tagName.toLowerCase() !== 'li') return;
+      const childElTag = child.tagName.toLowerCase();
 
-      let directTextParts: string[] = [];
+      // Chrome sometimes wraps partial nested-list selections in <ul><ul><li>...</li></ul></ul>
+      if (childElTag === 'ul' || childElTag === 'ol') {
+        processList(child as HTMLElement, depth);
+        return;
+      }
+
+      if (childElTag !== 'li') return;
+
+      const directTextParts: string[] = [];
       const nestedLists: HTMLElement[] = [];
 
-      child.childNodes.forEach((liChild) => {
-        if (liChild.nodeType === Node.ELEMENT_NODE) {
-          const childTag = (liChild as HTMLElement).tagName.toLowerCase();
-          if (childTag === 'ul' || childTag === 'ol') {
-            nestedLists.push(liChild as HTMLElement);
-            return;
+      const collectLiContent = (parentNode: Node) => {
+        parentNode.childNodes.forEach((liChild) => {
+          if (liChild.nodeType === Node.ELEMENT_NODE) {
+            const childEl = liChild as HTMLElement;
+            const childTag = childEl.tagName.toLowerCase();
+            if (childTag === 'ul' || childTag === 'ol') {
+              nestedLists.push(childEl);
+              return;
+            }
+            if (childTag === 'p' || childTag === 'div' || childTag === 'section') {
+              if (childEl.querySelector('ul, ol')) {
+                collectLiContent(childEl);
+              } else {
+                const pText = getInlineText(childEl).trim();
+                if (pText) directTextParts.push(pText);
+              }
+              return;
+            }
           }
-          if (childTag === 'p' || childTag === 'div') {
-            const pText = getInlineText(liChild).trim();
-            if (pText) directTextParts.push(pText);
-            return;
-          }
-        }
-        directTextParts.push(getInlineText(liChild));
-      });
+          directTextParts.push(getInlineText(liChild));
+        });
+      };
+
+      collectLiContent(child);
 
       const itemText = directTextParts.join(' ').replace(/\s+/g, ' ').trim();
       if (itemText) {
@@ -182,7 +199,9 @@ export function convertClipboardHtmlToMarkdown(html: string): string {
         }
       }
 
-      nestedLists.forEach((nested) => processList(nested, depth + 1));
+      // Only increase nesting depth when this <li> actually had text (avoid double-indenting empty wrapper <li>s)
+      const nextDepth = itemText ? depth + 1 : depth;
+      nestedLists.forEach((nested) => processList(nested, nextDepth));
     });
 
     if (depth === 0) {
@@ -260,6 +279,15 @@ export function formatGeminiText(rawText: string): string {
 
   // Track whether we're inside a list-oriented section (responsibilities, requirements, skills, benefits)
   let inListSection = false;
+  let inSubBulletGroup = false;
+  let currentRootIndent: number | null = null;
+  let seenSolidRootBullet = false;
+
+  const getIndentWidth = (str: string): number => {
+    const m = str.match(/^(\s*)/);
+    if (!m) return 0;
+    return m[1].replace(/\t/g, '    ').length;
+  };
 
   const majorHeaderRegex =
     /^(job\s+description|job\s+summary(\s*&\s*description)?|position\s+summary|role\s+overview|about\s+(the\s+role|us)|company\s+overview|key\s+responsibilities|role\s+responsibilities|main\s+duties|duties(\s*&\s*responsibilities)?|responsibilities|requirements(\s*\/\s*qualifications)?|job\s+requirements|qualifications(\s*(&|\/)\s*.*)?|required\s+skills|candidate\s+profile|essential\s+criteria|what\s+you\s+bring|experience|skills|benefits|what\s+we\s+offer|salary\s*&\s*benefits|compensation|shift\s+details.*|working\s+(conditions|hours)|how\s+to\s+apply):?$/i;
@@ -287,6 +315,9 @@ export function formatGeminiText(rawText: string): string {
 
     if (isMajorHeader) {
       inListSection = listSectionRegex.test(plainCheck);
+      inSubBulletGroup = false;
+      currentRootIndent = null;
+      seenSolidRootBullet = false;
       // Normalize so "### " is placed properly (preserving outer color tags cleanly if present)
       const withoutHash = stripHeadingHashesPreservingTags(trimmed);
       // Ensure blank line before section header (if not first line)
@@ -303,38 +334,87 @@ export function formatGeminiText(rawText: string): string {
       const num = numSectionMatch[2];
       const rest = numSectionMatch[3].trim();
       inListSection = true;
+      inSubBulletGroup = false;
+      currentRootIndent = null;
+      seenSolidRootBullet = false;
       processed.push(`${num}. ${rest}`);
       continue;
     }
 
-    // 3. Detect Sub-bullets with indentation (e.g. "   * ...", "  o ...", "    - ...") OR any "o ..."
-    const isIndentedBullet = /^(\s{2,}|\t+)[*•\-o▫️]\s+(.+)/.exec(rawLine);
-    const isGeminiCircleBullet = /^(\s*)o\s+(.+)/.exec(rawLine);
-    if (isIndentedBullet) {
-      const content = isIndentedBullet[2].trim();
-      processed.push(`  • ${content}`);
-      continue;
-    } else if (isGeminiCircleBullet) {
-      const content = isGeminiCircleBullet[2].trim();
-      processed.push(`  • ${content}`);
-      continue;
-    }
+    // 3 & 4. Unified Smart Bullet Detection (supports *, •, -, ●, ▪, ▸, ►, ○, ◦, ▫, ▫️, o)
+    // Preserves 2-level Gemini nesting even when copied from hollow-circle (○) or partially selected nested lists
+    const bulletMatch = /^(\s*)([*•\-●▪▸►○◦▫]|▫️|o)\s+(.+)/.exec(rawLine);
+    if (bulletMatch) {
+      const indent = getIndentWidth(rawLine);
+      const marker = bulletMatch[2];
+      const content = bulletMatch[3].trim();
+      const plainContent = stripFormattingForInspection(content);
+      const isHollowMarker =
+        marker === 'o' || marker === '○' || marker === '◦' || marker === '▫' || marker === '▫️';
+      const looksLikeParentGroup =
+        plainContent.endsWith(':') && plainContent.length < 90 && !plainContent.startsWith('http');
 
-    // 4. Detect Standard Root Bullets (e.g. "* ...", "- ...", "• ...")
-    const isRootBullet = /^[*•\-]\s+(.+)/.exec(trimmed);
-    if (isRootBullet) {
-      const content = isRootBullet[1].trim();
-      processed.push(`• ${content}`);
-      continue;
-    }
+      const lastNonEmpty = [...processed].reverse().find((l) => l !== '');
+      const prevWasNumbered = Boolean(lastNonEmpty && /^([0-9]{1,2}|[IVXLCDM]{1,4})[\.\)]\s+/i.test(lastNonEmpty));
 
-    // 5. Lone short heading ending with ":" inside body (e.g. "Required Documents:")
-    if (plainCheck.endsWith(':') && plainCheck.length < 80 && !plainCheck.startsWith('http')) {
-      inListSection = listSectionRegex.test(plainCheck);
-      if (processed.length > 0 && processed[processed.length - 1] !== '') {
-        processed.push('');
+      let isSubBullet = false;
+
+      if (currentRootIndent === null) {
+        if (indent >= 2 && (prevWasNumbered || (lastNonEmpty && lastNonEmpty.startsWith('• ')))) {
+          isSubBullet = true;
+          inSubBulletGroup = true;
+          currentRootIndent = 0;
+        } else if (isHollowMarker && !looksLikeParentGroup && prevWasNumbered) {
+          isSubBullet = true;
+          inSubBulletGroup = true;
+          currentRootIndent = 0;
+        } else {
+          currentRootIndent = indent;
+          if (!isHollowMarker) seenSolidRootBullet = true;
+          isSubBullet = false;
+        }
+      } else if (indent > currentRootIndent) {
+        isSubBullet = true;
+      } else if (indent < currentRootIndent) {
+        currentRootIndent = indent;
+        if (!isHollowMarker) seenSolidRootBullet = true;
+        isSubBullet = false;
+      } else {
+        // Same indentation as root bullets
+        if (isHollowMarker && !looksLikeParentGroup && (seenSolidRootBullet || inSubBulletGroup)) {
+          isSubBullet = true;
+        } else {
+          isSubBullet = false;
+          if (!isHollowMarker) seenSolidRootBullet = true;
+        }
       }
-      processed.push(trimmed);
+
+      if (isSubBullet) {
+        processed.push(`  • ${content}`);
+      } else {
+        inSubBulletGroup = looksLikeParentGroup;
+        processed.push(`• ${content}`);
+      }
+      continue;
+    }
+
+    // 5. Lone short heading ending with ":" inside body (e.g. "Planning & Budgeting:", "Required Documents:")
+    if (plainCheck.endsWith(':') && plainCheck.length < 80 && !plainCheck.startsWith('http')) {
+      if (inListSection) {
+        // Inside a list section (e.g. under "Key Responsibilities:"), treat short colon lines as parent bullet groups
+        const hasBoldOrTag = /^\*\*|^<(?:red|blue|green|amber|purple|u|mark)>/i.test(trimmed);
+        inSubBulletGroup = true;
+        processed.push(hasBoldOrTag ? `• ${trimmed}` : `• **${trimmed}**`);
+      } else {
+        inListSection = listSectionRegex.test(plainCheck);
+        inSubBulletGroup = false;
+        currentRootIndent = null;
+        seenSolidRootBullet = false;
+        if (processed.length > 0 && processed[processed.length - 1] !== '') {
+          processed.push('');
+        }
+        processed.push(trimmed);
+      }
       continue;
     }
 
@@ -347,20 +427,23 @@ export function formatGeminiText(rawText: string): string {
         !/^https?:\/\//i.test(plainCheck);
 
       if (looksLikeListItem) {
+        const bulletPrefix = inSubBulletGroup ? '  • ' : '• ';
         // Compact extra blank line between consecutive auto-bullets so the list stays cohesive
         if (
           processed.length >= 2 &&
           processed[processed.length - 1] === '' &&
-          processed[processed.length - 2].startsWith('• ')
+          (processed[processed.length - 2].startsWith('• ') ||
+            processed[processed.length - 2].startsWith('  • '))
         ) {
           processed.pop();
         }
-        processed.push(`• ${trimmed}`);
+        processed.push(`${bulletPrefix}${trimmed}`);
         continue;
       }
     }
 
     // Standard paragraph line
+    inSubBulletGroup = false;
     processed.push(trimmed);
   }
 
@@ -678,9 +761,9 @@ export function renderFormattedContent(text: string | null | undefined): ReactNo
       );
     }
 
-    // 4. Detect Sub-bullets with indentation (e.g. "  • ...", "   * ...") OR "o ..." (Gemini sub-bullet)
-    const isIndentedBullet = /^(\s{2,}|\t+)[*•\-o▫️]\s+(.+)/.exec(line);
-    const isGeminiCircleBullet = /^(\s*)o\s+(.+)/.exec(line);
+    // 4. Detect Sub-bullets with indentation (e.g. "  • ...", "   * ...", "  ○ ...") OR "o ..." / "◦ ..."
+    const isIndentedBullet = /^(\s{2,}|\t+)(?:[*•\-●▪▸►○◦▫o]|▫️)\s+(.+)/.exec(line);
+    const isGeminiCircleBullet = /^(\s*)(?:o|◦)\s+(.+)/.exec(line);
     if (isIndentedBullet || isGeminiCircleBullet) {
       const cleaned = (isIndentedBullet ? isIndentedBullet[2] : isGeminiCircleBullet![2]).trim();
       return (
@@ -695,16 +778,37 @@ export function renderFormattedContent(text: string | null | undefined): ReactNo
       );
     }
 
-    // 5. Detect Standard Root Bullet Items ("• ...", "* ...", "- ...")
-    const isRootBullet = /^[*•\-]\s+(.+)/.exec(trimmed);
+    // 5. Detect Standard Root Bullet Items ("• ...", "* ...", "- ...", "○ ...", "● ...")
+    const isRootBullet = /^(?:[*•\-●▪▸►○▫])\s+(.+)/.exec(trimmed);
     if (isRootBullet) {
       const cleaned = isRootBullet[1].trim();
+      // Check if the next non-empty line is a sub-bullet so parent group bullets stand out cleanly
+      let nextNonEmptyLine = '';
+      for (let j = i + 1; j < lines.length; j++) {
+        if (lines[j].trim()) {
+          nextNonEmptyLine = lines[j];
+          break;
+        }
+      }
+      const isParentGroupBullet =
+        /^(\s{2,}|\t+)(?:[*•\-●▪▸►○◦▫o]|▫️)\s+/.test(nextNonEmptyLine) ||
+        /^(\s*)(?:o|◦)\s+/.test(nextNonEmptyLine);
+
       return (
-        <div key={i} className="flex gap-2.5 items-start mt-2">
+        <div
+          key={i}
+          className={`flex gap-2.5 items-start ${isParentGroupBullet ? 'mt-3.5' : 'mt-2'}`}
+        >
           <span className="text-blue-600 dark:text-blue-400 font-bold shrink-0 mt-1 text-xs">
             🔹
           </span>
-          <span className="leading-relaxed text-slate-700 dark:text-slate-300 text-sm sm:text-base">
+          <span
+            className={
+              isParentGroupBullet
+                ? 'leading-relaxed text-slate-900 dark:text-white font-bold text-sm sm:text-base'
+                : 'leading-relaxed text-slate-700 dark:text-slate-300 text-sm sm:text-base'
+            }
+          >
             {renderFormattedInlineText(cleaned)}
           </span>
         </div>

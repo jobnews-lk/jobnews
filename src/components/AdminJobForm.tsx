@@ -302,8 +302,8 @@ export default function AdminJobForm({ job, countries, categories, onSubmit, onC
     // 2. Fallback to plain-text Gemini/Markdown detection (e.g. Gemini "Copy" button)
     if (!formatted && plain && plain.includes('\n')) {
       const hasGeminiMarkers =
-        /(^|\n)\s*([*•\-o]|\d+[\.\)])\s+/m.test(plain) ||
-        /(^|\n)\s*(job\s+description|key\s+responsibilities|responsibilities|duties|requirements(\s*\/\s*qualifications)?|qualifications|shift\s+details):?/i.test(
+        /(^|\n)\s*([*•\-●▪▸►○◦▫o]|▫️|\d+[\.\)])\s+/m.test(plain) ||
+        /(^|\n)\s*(job\s+description|key\s+responsibilities|responsibilities|duties|requirements(\s*\/\s*qualifications)?|qualifications|shift\s+details|what\s+we\s+offer|benefits|candidate\s+profile):?/i.test(
           plain
         );
 
